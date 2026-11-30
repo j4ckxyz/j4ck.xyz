@@ -1,6 +1,25 @@
 {
   "entries": [
     {
+      "week": "2026-11-23",
+      "generatedAt": "2026-11-30T20:51:01.142Z",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "items": [
+        {
+          "text": "Rebuilding a sync tool's web and extension pages as a Swiss service manual.",
+          "url": "https://github.com/j4ckxyz/helium-sync-server/pull/1"
+        },
+        {
+          "text": "Making jam sessions in Aurelia, a music player, work over any network.",
+          "url": "https://github.com/j4ckxyz/Aurelia/pull/14"
+        },
+        {
+          "text": "Setting up signed releases and auto-updates for a new desktop app.",
+          "url": "https://github.com/j4ckxyz/cohort"
+        }
+      ]
+    },
+    {
       "week": "2026-11-16",
       "generatedAt": "2026-11-23T19:52:39.005Z",
       "model": "deepseek/deepseek-v4.1-flash",
