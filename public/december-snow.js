@@ -5,7 +5,12 @@
 
   const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
   const rnd = Math.random
-  const DRIFT = '<svg viewBox="0 0 1440 28" preserveAspectRatio="none"><path d="M0 15C100 13 155 7 240 7C355 7 430 16 560 16C670 16 720 10 815 10C895 10 930 14 995 14C1090 14 1135 5 1235 5C1335 5 1390 12 1440 13V28H0Z"/></svg>'
+  const DRIFT_F = 'M-24 22C45 22 95 15 175 15C280 15 355 27 465 27C570 27 635 17 740 17C845 17 895 26 995 26C1100 26 1145 14 1245 14C1345 14 1395 23 1464 23'
+  const lg = (id, y1, m) => `<linearGradient id="${id}" x1="0" y1="${y1}" x2="0" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0" class="${id}0"/><stop offset="${m}" class="${id}1"/><stop offset="1" class="${id}2"/></linearGradient>`
+  const DRIFT =
+    `<svg viewBox="0 0 1440 48" preserveAspectRatio="none"><defs>${lg('db', 11, '.5')}${lg('df', 14, '.42')}<clipPath id="dc"><path d="${DRIFT_F}V64H-24Z"/></clipPath></defs>` +
+    '<path class="drift-back" fill="url(#db)" d="M-24 16C35 16 85 23 155 23C255 23 325 12 435 12C555 12 625 24 735 24C845 24 915 11 1020 11C1145 11 1285 22 1365 20C1410 19 1435 18 1464 18V64H-24Z"/>' +
+    `<g class="drift-front-wrap"><path class="drift-front" fill="url(#df)" d="${DRIFT_F}V64H-24Z"/><g clip-path="url(#dc)"><path class="drift-shade" d="${DRIFT_F}V64H-24Z" transform="translate(0 4.5)"/><path class="drift-crest" d="${DRIFT_F}" vector-effect="non-scaling-stroke"/></g></g></svg>`
   let el, ctx, drift, flakes = [], w = 0, h = 0, raf = 0, last = 0, color = ''
 
   const readColor = () => {

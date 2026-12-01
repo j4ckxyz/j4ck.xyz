@@ -85,8 +85,10 @@ html[data-season='december'] {
   --gold: 0.62 0.11 80;
   --gold-text: 0.5 0.105 78;
   --snow: 0.54 0.014 55;
-  --drift: 0.996 0.004 235;
-  --drift-shadow: 0.6 0.032 235 / 0.26;
+  --drift-crest: 1 0.001 235;
+  --drift-body: 0.986 0.007 235;
+  --drift-shade: 0.97 0.01 235;
+  --drift-shadow: 0.56 0.036 240;
 }
 
 html.dark[data-season='december'] {
@@ -96,7 +98,10 @@ html.dark[data-season='december'] {
   --gold: 0.76 0.105 82;
   --gold-text: 0.78 0.105 82;
   --snow: 0.96 0.008 70;
-  --drift: 0.255 0.01 238;
+  --drift-crest: 0.92 0.012 236;
+  --drift-body: 0.72 0.015 236;
+  --drift-shade: 0.12 0.008 240;
+  --drift-shadow: 0.05 0.008 240;
 }
 
 @layer base {
@@ -226,6 +231,11 @@ html[data-season='december'] .site-wordmark::after {
 }
 html[data-season='december'] footer {
   box-shadow: inset 0 1px 0 oklch(var(--gold) / 0.45);
+  padding-top: 1.5rem;
+  padding-bottom: 3.5rem;
+}
+html[data-season='december'] footer.pt-16 {
+  padding-top: 3.5rem;
 }
 html[data-season='december'] footer a {
   text-decoration-color: oklch(var(--fir-text) / 0.75);
@@ -255,7 +265,7 @@ html[data-season='december'] .december-snow {
 html[data-season='december'] .december-drift {
   position: absolute;
   inset: auto 0 0 0;
-  height: 17px;
+  height: 36px;
   overflow: hidden;
   pointer-events: none;
   z-index: 41;
@@ -264,14 +274,76 @@ html[data-season='december'] .december-drift svg {
   display: block;
   width: 100%;
   height: 100%;
-  fill: oklch(var(--drift));
-  filter: drop-shadow(0 -1.5px 2px oklch(var(--drift-shadow)));
 }
-html.dark[data-season='december'] .december-drift svg {
-  filter: none;
+html[data-season='december'] .db0 {
+  stop-color: oklch(0.997 0.003 235 / 0.96);
+}
+html[data-season='december'] .db1 {
+  stop-color: oklch(0.98 0.007 235 / 0.92);
+}
+html[data-season='december'] .db2 {
+  stop-color: oklch(var(--drift-shade) / 0.88);
+}
+html[data-season='december'] .df0 {
+  stop-color: oklch(var(--drift-crest));
+}
+html[data-season='december'] .df1 {
+  stop-color: oklch(0.996 0.004 235);
+}
+html[data-season='december'] .df2 {
+  stop-color: oklch(var(--drift-body));
+}
+html[data-season='december'] .drift-back {
+  filter: drop-shadow(0 -2px 4px oklch(var(--drift-shadow) / 0.16));
+}
+html[data-season='december'] .drift-front-wrap {
+  filter: drop-shadow(0 -2.5px 4.5px oklch(var(--drift-shadow) / 0.24));
+}
+html[data-season='december'] .drift-shade {
+  fill: oklch(var(--drift-shade) / 0.65);
+  filter: blur(2.8px);
+}
+html[data-season='december'] .drift-crest {
+  fill: none;
+  stroke: oklch(var(--drift-crest) / 0.9);
+  stroke-width: 3;
+  filter: blur(1.2px);
+}
+html.dark[data-season='december'] .db0 {
+  stop-color: oklch(var(--drift-crest) / 0.11);
+}
+html.dark[data-season='december'] .db1 {
+  stop-color: oklch(var(--drift-body) / 0.04);
+}
+html.dark[data-season='december'] .db2 {
+  stop-color: oklch(var(--drift-body) / 0);
+}
+html.dark[data-season='december'] .df0 {
+  stop-color: oklch(var(--drift-crest) / 0.15);
+}
+html.dark[data-season='december'] .df1 {
+  stop-color: oklch(var(--drift-body) / 0.065);
+}
+html.dark[data-season='december'] .df2 {
+  stop-color: oklch(var(--drift-body) / 0);
+}
+html.dark[data-season='december'] .drift-back {
+  filter: drop-shadow(0 -2px 4px oklch(var(--drift-shadow) / 0.4));
+}
+html.dark[data-season='december'] .drift-front-wrap {
+  filter: drop-shadow(0 -2.5px 4.5px oklch(var(--drift-shadow) / 0.72));
+}
+html.dark[data-season='december'] .drift-shade {
+  fill: oklch(var(--drift-shade) / 0.16);
+  filter: blur(3px);
+}
+html.dark[data-season='december'] .drift-crest {
+  stroke: oklch(var(--drift-crest) / 0.15);
+  stroke-width: 5;
+  filter: blur(2.6px);
 }
 @media (min-width: 640px) {
   html[data-season='december'] .december-drift {
-    height: 25px;
+    height: 44px;
   }
 }
