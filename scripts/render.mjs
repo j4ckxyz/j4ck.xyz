@@ -125,12 +125,22 @@ const THEME_SCRIPT = `<!-- Theme: follows the system (live) unless the visitor p
       })();
     </script>`
 
+const seasonScript = () => `<!-- December-only seasonal layer: evaluated at runtime in the visitor's browser,
+         never stamped at build time. Completely absent January through November. -->
+    <script>
+      if (new Date().getMonth() === 11) {
+        document.documentElement.dataset.season = 'december';
+        import('${versioned('/december-snow.js')}').catch(function () {});
+      }
+    </script>`
+
 export function renderMeta(pageKey) {
   const p = PAGES[pageKey]
   const url = `${SITE}${p.path === '/' ? '' : p.path}`
   const image = `${SITE}${versioned(`/og/${p.og}.png`)}`
   return `<meta name="theme-color" content="${PAPER_HEX.light}" />
     ${THEME_SCRIPT}
+    ${seasonScript()}
 
     <title>${esc(p.title)}</title>
     <meta name="description" content="${esc(p.description)}" />
@@ -179,7 +189,7 @@ export function renderNav(pageKey) {
   // The links sit on their own paper capsule so they never have to be read
   // against the decorative red circle behind them.
   return `<nav class="relative flex items-center gap-3 px-[clamp(16px,5vw,72px)] py-4 text-sm">
-        <a href="/" class="font-display mr-auto inline-flex min-h-11 items-center text-base sm:text-lg">j4ck.xyz</a>
+        <a href="/" class="site-wordmark font-display mr-auto inline-flex min-h-11 items-center text-base sm:text-lg">j4ck.xyz</a>
         <div class="flex items-center gap-0.5 rounded-full border-2 border-ink bg-paper p-1">
         ${link('projects', 'Projects')}
         ${link('now', 'Now')}

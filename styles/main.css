@@ -75,6 +75,27 @@
   --dot-coral: 0.45 0.17 25;
 }
 
+/* December-only seasonal notes (muted fir green, warm gold, snow flake tone).
+   Scoped to html[data-season="december"] so January–November stay untouched.
+   Every text and graphic pair is contrast-checked in both light and .dark. */
+html[data-season='december'] {
+  --fir: 0.46 0.072 154;
+  --fir-text: 0.42 0.078 154;
+  --fir-soft: 0.93 0.028 154;
+  --gold: 0.62 0.11 80;
+  --gold-text: 0.5 0.105 78;
+  --snow: 0.54 0.014 55;
+}
+
+html.dark[data-season='december'] {
+  --fir: 0.53 0.072 154;
+  --fir-text: 0.72 0.078 154;
+  --fir-soft: 0.285 0.036 154;
+  --gold: 0.76 0.105 82;
+  --gold-text: 0.78 0.105 82;
+  --snow: 0.96 0.008 70;
+}
+
 @layer base {
   html,
   body {
@@ -165,4 +186,55 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+}
+
+/* December-only seasonal accents. Kept outside @layer so Tailwind never purges
+   selectors created at runtime (like .december-snow). Gated on
+   html[data-season="december"]; zero layout impact. */
+html[data-season='december'] .decor-orb-accent {
+  background-color: oklch(var(--fir));
+}
+html[data-season='december'] .decor-orb-soft {
+  background-color: oklch(var(--fir-soft));
+}
+html[data-season='december'] .hero-avatar {
+  box-shadow:
+    0 0 0 2px oklch(var(--paper)),
+    0 0 0 4px oklch(var(--gold)),
+    0 3px 10px rgb(46 43 37 / 0.16);
+}
+html[data-season='december'] .site-wordmark {
+  position: relative;
+}
+html[data-season='december'] .site-wordmark::after {
+  content: '';
+  position: absolute;
+  left: calc(100% + 7px);
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  background-color: oklch(var(--gold));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0.5C8.9 5.1 10.9 7.1 15.5 8C10.9 8.9 8.9 10.9 8 15.5C7.1 10.9 5.1 8.9 0.5 8C5.1 7.1 7.1 5.1 8 0.5Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0.5C8.9 5.1 10.9 7.1 15.5 8C10.9 8.9 8.9 10.9 8 15.5C7.1 10.9 5.1 8.9 0.5 8C5.1 7.1 7.1 5.1 8 0.5Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+html[data-season='december'] footer {
+  box-shadow: inset 0 1px 0 oklch(var(--gold) / 0.45);
+}
+html[data-season='december'] footer a {
+  text-decoration-color: oklch(var(--fir-text) / 0.75);
+}
+html[data-season='december'] footer a:hover {
+  text-decoration-color: oklch(var(--fir-text));
+}
+html[data-season='december'] .december-snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 40;
 }
