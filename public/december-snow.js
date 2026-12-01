@@ -1,11 +1,12 @@
-// December-only snow canvas; loaded from the head gate when month === 11.
+// December-only snow canvas + bottom drift; loaded from the head gate when month === 11.
 (() => {
   const root = document.documentElement
   if (root.dataset.season !== 'december') return
 
   const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
   const rnd = Math.random
-  let el, ctx, flakes = [], w = 0, h = 0, raf = 0, last = 0, color = ''
+  const DRIFT = '<svg viewBox="0 0 1440 28" preserveAspectRatio="none"><path d="M0 15C100 13 155 7 240 7C355 7 430 16 560 16C670 16 720 10 815 10C895 10 930 14 995 14C1090 14 1135 5 1235 5C1335 5 1390 12 1440 13V28H0Z"/></svg>'
+  let el, ctx, drift, flakes = [], w = 0, h = 0, raf = 0, last = 0, color = ''
 
   const readColor = () => {
     const v = getComputedStyle(root).getPropertyValue('--snow').trim()
@@ -55,18 +56,23 @@
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016
     last = now
     const t = now / 1000
+    const y0 = h * 0.85
+    const span = h - y0 || 1
 
     ctx.clearRect(0, 0, w, h)
     ctx.fillStyle = color
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i]
+      const p = f.y > y0 ? Math.min(1, (f.y - y0) / span) : 0
+      const p2 = p * p
+      const slow = 1 - 0.75 * p2
       const sway = Math.sin(t * f.f1 + f.p1) * f.a1 + Math.cos(t * f.f2 + f.p2) * f.a2
-      f.x += (f.vx + sway * 0.22) * dt
-      f.y += f.vy * dt
-      if (f.y > h + 8) { flakes[i] = flake(false); continue }
+      f.x += (f.vx + sway * 0.22) * slow * dt
+      f.y += f.vy * slow * dt
+      if (f.y >= h) { flakes[i] = flake(false); continue }
       if (f.x < -12) f.x = w + 12
       else if (f.x > w + 12) f.x = -12
-      ctx.globalAlpha = f.a
+      ctx.globalAlpha = f.a * (1 - p2)
       ctx.beginPath()
       ctx.arc(f.x, f.y, f.r, 0, 6.2832)
       ctx.fill()
@@ -76,9 +82,22 @@
   }
 
   const stop = () => { if (raf) cancelAnimationFrame(raf); raf = last = 0 }
-  const teardown = () => { stop(); el?.remove(); el = ctx = null; flakes = [] }
+  const teardown = (all) => {
+    stop(); el?.remove(); el = ctx = null; flakes = []
+    if (all) { drift?.remove(); drift = null }
+  }
+
+  const mountDrift = () => {
+    if (drift || root.dataset.season !== 'december' || !document.body) return
+    drift = document.createElement('div')
+    drift.className = 'december-drift'
+    drift.setAttribute('aria-hidden', 'true')
+    drift.innerHTML = DRIFT
+    document.body.appendChild(drift)
+  }
 
   const start = () => {
+    mountDrift()
     if (mq.matches || root.dataset.season !== 'december' || !document.body) return
     if (!el) {
       el = document.createElement('canvas')
@@ -97,7 +116,7 @@
   addEventListener('resize', () => el && resize(), { passive: true })
   mq.addEventListener('change', () => (mq.matches ? teardown() : start()))
   new MutationObserver(() => {
-    if (root.dataset.season !== 'december') teardown()
+    if (root.dataset.season !== 'december') teardown(true)
     else if (el) readColor()
   }).observe(root, { attributes: true, attributeFilter: ['class', 'data-season'] })
 

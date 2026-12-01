@@ -85,6 +85,8 @@ html[data-season='december'] {
   --gold: 0.62 0.11 80;
   --gold-text: 0.5 0.105 78;
   --snow: 0.54 0.014 55;
+  --drift: 0.996 0.004 235;
+  --drift-shadow: 0.6 0.032 235 / 0.26;
 }
 
 html.dark[data-season='december'] {
@@ -94,6 +96,7 @@ html.dark[data-season='december'] {
   --gold: 0.76 0.105 82;
   --gold-text: 0.78 0.105 82;
   --snow: 0.96 0.008 70;
+  --drift: 0.255 0.01 238;
 }
 
 @layer base {
@@ -230,6 +233,17 @@ html[data-season='december'] footer a {
 html[data-season='december'] footer a:hover {
   text-decoration-color: oklch(var(--fir-text));
 }
+html[data-season='december'] body {
+  position: relative;
+}
+html[data-season='december'] #now {
+  box-shadow:
+    0 -2.5px 0.5px oklch(var(--snow) / 0.34),
+    inset 0 1.5px 0.5px oklch(var(--snow) / 0.22);
+}
+html.dark[data-season='december'] #now {
+  box-shadow: 0 -2.5px 1px oklch(var(--snow) / 0.28);
+}
 html[data-season='december'] .december-snow {
   position: fixed;
   inset: 0;
@@ -237,4 +251,27 @@ html[data-season='december'] .december-snow {
   height: 100%;
   pointer-events: none;
   z-index: 40;
+}
+html[data-season='december'] .december-drift {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 17px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 41;
+}
+html[data-season='december'] .december-drift svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: oklch(var(--drift));
+  filter: drop-shadow(0 -1.5px 2px oklch(var(--drift-shadow)));
+}
+html.dark[data-season='december'] .december-drift svg {
+  filter: none;
+}
+@media (min-width: 640px) {
+  html[data-season='december'] .december-drift {
+    height: 25px;
+  }
 }
