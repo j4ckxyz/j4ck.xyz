@@ -11,9 +11,18 @@
     `<svg viewBox="0 0 1440 48" preserveAspectRatio="none"><defs>${lg('db', 11, '.5')}${lg('df', 14, '.42')}<clipPath id="dc"><path d="${DRIFT_F}V64H-24Z"/></clipPath></defs>` +
     '<path class="drift-back" fill="url(#db)" d="M-24 16C35 16 85 23 155 23C255 23 325 12 435 12C555 12 625 24 735 24C845 24 915 11 1020 11C1145 11 1285 22 1365 20C1410 19 1435 18 1464 18V64H-24Z"/>' +
     `<g class="drift-front-wrap"><path class="drift-front" fill="url(#df)" d="${DRIFT_F}V64H-24Z"/><g clip-path="url(#dc)"><path class="drift-shade" d="${DRIFT_F}V64H-24Z" transform="translate(0 4.5)"/><path class="drift-crest" d="${DRIFT_F}" vector-effect="non-scaling-stroke"/></g></g></svg>`
-  let el, ctx, drift, flakes = [], w = 0, h = 0, raf = 0, last = 0, color = ''
+  let el, ctx, drift, flakes = [], w = 0, h = 0, raf = 0, last = 0, color = '', dark = false
 
-  const readColor = () => {
+  // Dark keeps the original lighter-touch parameters; light boosts count, size and
+  // alpha so cool-toned flakes stay legible at a glance on warm near-white paper.
+  const THEME = {
+    dark: { min: 28, max: 42, div: 38, r0: 0.95, r1: 1.55, a0: 0.16, a1: 0.26 },
+    light: { min: 36, max: 58, div: 26, r0: 1.25, r1: 1.85, a0: 0.24, a1: 0.38 },
+  }
+  const spec = () => (dark ? THEME.dark : THEME.light)
+
+  const readTheme = () => {
+    dark = root.classList.contains('dark')
     const v = getComputedStyle(root).getPropertyValue('--snow').trim()
     color = v ? `oklch(${v})` : 'oklch(0.96 0.008 70)'
   }
@@ -23,7 +32,7 @@
     return {
       x: rnd() * w,
       y: spread ? rnd() * h : -6 - rnd() * 24,
-      r: 0.95 + z * 1.55,
+      z,
       vy: 13 + z * 21 + rnd() * 5,
       vx: (rnd() - 0.42) * 7,
       p1: rnd() * 6.283,
@@ -32,8 +41,14 @@
       f2: 0.62 + rnd() * 0.48,
       a1: 6 + z * 10,
       a2: 2 + rnd() * 4,
-      a: 0.16 + z * 0.26,
     }
+  }
+
+  const syncFlakes = () => {
+    const s = spec()
+    const want = Math.round(Math.min(s.max, Math.max(s.min, w / s.div)))
+    while (flakes.length < want) flakes.push(flake(true))
+    flakes.length = want
   }
 
   const resize = () => {
@@ -45,13 +60,12 @@
     el.height = Math.round(h * dpr)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-    const want = Math.round(Math.min(42, Math.max(28, w / 38)))
     if (pw && ph && flakes.length) {
       for (const f of flakes) { f.x *= w / pw; f.y *= h / ph }
-      while (flakes.length < want) flakes.push(flake(true))
-      flakes.length = want
+      syncFlakes()
     } else {
-      flakes = Array.from({ length: want }, () => flake(true))
+      flakes = []
+      syncFlakes()
     }
   }
 
@@ -63,6 +77,7 @@
     const t = now / 1000
     const y0 = h * 0.85
     const span = h - y0 || 1
+    const s = spec()
 
     ctx.clearRect(0, 0, w, h)
     ctx.fillStyle = color
@@ -77,9 +92,9 @@
       if (f.y >= h) { flakes[i] = flake(false); continue }
       if (f.x < -12) f.x = w + 12
       else if (f.x > w + 12) f.x = -12
-      ctx.globalAlpha = f.a * (1 - p2)
+      ctx.globalAlpha = (s.a0 + f.z * s.a1) * (1 - p2)
       ctx.beginPath()
-      ctx.arc(f.x, f.y, f.r, 0, 6.2832)
+      ctx.arc(f.x, f.y, s.r0 + f.z * s.r1, 0, 6.2832)
       ctx.fill()
     }
     ctx.globalAlpha = 1
@@ -111,7 +126,7 @@
       document.body.appendChild(el)
       ctx = el.getContext('2d')
       if (!ctx) return teardown()
-      readColor()
+      readTheme()
       resize()
     }
     if (!document.hidden && !raf) { last = 0; raf = requestAnimationFrame(tick) }
@@ -122,7 +137,7 @@
   mq.addEventListener('change', () => (mq.matches ? teardown() : start()))
   new MutationObserver(() => {
     if (root.dataset.season !== 'december') teardown(true)
-    else if (el) readColor()
+    else if (el) { readTheme(); syncFlakes() }
   }).observe(root, { attributes: true, attributeFilter: ['class', 'data-season'] })
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true })

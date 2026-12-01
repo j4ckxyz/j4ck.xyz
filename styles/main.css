@@ -84,7 +84,8 @@ html[data-season='december'] {
   --fir-soft: 0.93 0.028 154;
   --gold: 0.62 0.11 80;
   --gold-text: 0.5 0.105 78;
-  --snow: 0.54 0.014 55;
+  --snow: 0.62 0.052 238;
+  --frost: 0.54 0.014 55;
   --drift-crest: 1 0.001 235;
   --drift-body: 0.986 0.007 235;
   --drift-shade: 0.97 0.01 235;
@@ -248,8 +249,8 @@ html[data-season='december'] body {
 }
 html[data-season='december'] #now {
   box-shadow:
-    0 -2.5px 0.5px oklch(var(--snow) / 0.34),
-    inset 0 1.5px 0.5px oklch(var(--snow) / 0.22);
+    0 -2.5px 0.5px oklch(var(--frost) / 0.34),
+    inset 0 1.5px 0.5px oklch(var(--frost) / 0.22);
 }
 html.dark[data-season='december'] #now {
   box-shadow: 0 -2.5px 1px oklch(var(--snow) / 0.28);
