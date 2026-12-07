@@ -1,6 +1,29 @@
 {
   "entries": [
     {
+      "week": "2026-11-30",
+      "generatedAt": "2026-12-07T21:26:57.228Z",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "items": [
+        {
+          "text": "Adding chat and sign-in to Cohort, a Mac app for AI agents.",
+          "url": "https://github.com/j4ckxyz/cohort/releases/tag/v0.4.0"
+        },
+        {
+          "text": "Bringing Spotify playback into Aurelia, a native music player.",
+          "url": "https://github.com/j4ckxyz/Aurelia/pull/18"
+        },
+        {
+          "text": "Building Threadline, a reading-first reader for Bluesky threads.",
+          "url": "https://github.com/j4ckxyz/thread-orbit"
+        },
+        {
+          "text": "Adding December snow and seasonal accents to a personal site.",
+          "url": "https://github.com/j4ckxyz/j4ck.xyz/pull/15"
+        }
+      ]
+    },
+    {
       "week": "2026-11-23",
       "generatedAt": "2026-11-30T20:51:01.142Z",
       "model": "deepseek/deepseek-v4.1-flash",
