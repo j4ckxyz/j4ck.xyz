@@ -181,18 +181,19 @@ export function renderNav(pageKey) {
   // Projects and Now are sections of the home page. /projects and /now only
   // exist to carry their own share cards, and send people to these anchors.
   const base = pageKey === 'home' ? '' : '/'
-  const targets = { projects: `${base}#projects`, now: `${base}#now` }
+  const targets = { projects: `${base}#projects`, now: `${base}#now`, notes: 'https://notes.j4ck.xyz/' }
   const link = (key, label) => {
     const current = pageKey === 'weeks' && key === 'now'
-    return `<a href="${targets[key]}"${current ? ' aria-current="page"' : ''} class="inline-flex h-11 items-center rounded-full px-3 font-semibold hover:bg-coral-soft active:bg-coral sm:h-9${current ? ' bg-coral-soft' : ''}">${label}</a>`
+    return `<a href="${targets[key]}"${current ? ' aria-current="page"' : ''} class="inline-flex h-11 items-center rounded-full px-2.5 font-semibold hover:bg-coral-soft active:bg-coral sm:h-9 sm:px-3${current ? ' bg-coral-soft' : ''}">${label}</a>`
   }
   // The links sit on their own paper capsule so they never have to be read
   // against the decorative red circle behind them.
-  return `<nav class="relative flex items-center gap-3 px-[clamp(16px,5vw,72px)] py-4 text-sm">
+  return `<nav class="relative flex items-center gap-2 px-[clamp(16px,5vw,72px)] py-4 text-sm sm:gap-3">
         <a href="/" class="site-wordmark font-display mr-auto inline-flex min-h-11 items-center text-base sm:text-lg">j4ck.xyz</a>
         <div class="flex items-center gap-0.5 rounded-full border-2 border-ink bg-paper p-1">
         ${link('projects', 'Projects')}
         ${link('now', 'Now')}
+        ${link('notes', 'Notes')}
         <button id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" class="relative hidden h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-coral-soft active:bg-coral sm:h-9 sm:w-9 [.js_&]:inline-flex">
           <svg class="dark:hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
           <svg class="hidden dark:block" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
