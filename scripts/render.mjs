@@ -184,12 +184,12 @@ export function renderNav(pageKey) {
   const targets = { projects: `${base}#projects`, now: `${base}#now`, notes: 'https://notes.j4ck.xyz/' }
   const link = (key, label) => {
     const current = pageKey === 'weeks' && key === 'now'
-    return `<a href="${targets[key]}"${current ? ' aria-current="page"' : ''} class="inline-flex h-11 items-center rounded-full px-2.5 font-semibold hover:bg-coral-soft active:bg-coral sm:h-9 sm:px-3${current ? ' bg-coral-soft' : ''}">${label}</a>`
+    return `<a href="${targets[key]}"${current ? ' aria-current="page"' : ''} class="inline-flex h-11 items-center rounded-full px-1.5 font-semibold hover:bg-coral-soft active:bg-coral min-[390px]:px-2.5 sm:h-9 sm:px-3${current ? ' bg-coral-soft' : ''}">${label}</a>`
   }
   // The links sit on their own paper capsule so they never have to be read
   // against the decorative red circle behind them.
-  return `<nav class="relative flex items-center gap-2 px-[clamp(16px,5vw,72px)] py-4 text-sm sm:gap-3">
-        <a href="/" class="site-wordmark font-display mr-auto inline-flex min-h-11 items-center text-base sm:text-lg">j4ck.xyz</a>
+  return `<nav class="relative flex items-center gap-2 px-3 py-4 text-xs min-[360px]:px-[clamp(16px,5vw,72px)] min-[360px]:text-sm sm:gap-3">
+        <a href="/" class="site-wordmark font-display mr-auto inline-flex min-h-11 items-center text-sm min-[360px]:text-base sm:text-lg">j4ck.xyz</a>
         <div class="flex items-center gap-0.5 rounded-full border-2 border-ink bg-paper p-1">
         ${link('projects', 'Projects')}
         ${link('now', 'Now')}
