@@ -144,6 +144,50 @@ html.dark[data-season='december'] {
 }
 
 @layer components {
+  .home,
+  .home nav .bg-paper {
+    transition: background-color .32s, color .18s;
+  }
+  .eclipse {
+    transition: box-shadow .45s;
+  }
+  .eclipse::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: oklch(var(--fir, var(--coral)));
+    transform: translate(-42%, 41%) scale(.26);
+    transition: transform .62s cubic-bezier(.25, .7, .24, 1), background-color .42s, box-shadow .55s;
+  }
+  .eclipse::after {
+    position: absolute;
+    top: 91%;
+    left: 24%;
+    width: 8%;
+    aspect-ratio: 1;
+    background: oklch(var(--on-red));
+    opacity: 0;
+    transform: scale(.1);
+    transition: opacity .2s, transform .2s;
+  }
+  .dark .eclipse {
+    box-shadow: 0 0 5px oklch(var(--coral)), 0 0 28px oklch(var(--red) / .32), 0 0 80px oklch(var(--red) / .16);
+  }
+  .dark .eclipse::before {
+    transform: translate(4%, -3%) scale(.916);
+    background: oklch(var(--paper));
+    box-shadow:
+      inset -4px 5px 27px oklch(var(--red) / .2),
+      inset 1px -2px 8px oklch(var(--coral) / .22),
+      0 0 14px oklch(var(--coral));
+  }
+  .dark .eclipse::after {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity .2s .26s, transform .34s .26s cubic-bezier(.25, .7, .24, 1);
+  }
+
   .font-display {
     font-family: 'Caprasimo', Georgia, serif;
     font-weight: 400;
@@ -158,11 +202,11 @@ html.dark[data-season='december'] {
     text-decoration-color: oklch(var(--coral));
   }
 
-  /* Social pills: outlined, coral tint on hover. No motion: hover is colour only.
+  /* Social pills: outlined, coral tint on hover.
      Icons are single-colour (currentColor): inline SVG marks, or a PNG shape
      used as a mask via --icon. */
   .pill {
-    @apply inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-ink bg-paper px-3 py-2 text-sm font-semibold sm:min-h-0 hover:bg-coral-soft active:bg-coral sm:gap-2 sm:px-[18px] sm:py-2.5 sm:text-[15px];
+    @apply inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-ink bg-paper px-2.5 py-2 text-sm font-semibold sm:min-h-0 hover:bg-coral-soft active:bg-coral sm:gap-2 sm:px-3.5 sm:py-2.5 sm:text-[15px];
   }
   .pill-icon {
     @apply inline-block h-4 w-4 shrink-0 sm:h-[18px] sm:w-[18px];
@@ -174,6 +218,30 @@ html.dark[data-season='december'] {
   }
   .pill-handle {
     @apply font-normal text-ink/65;
+  }
+  .home .pill {
+    position: relative;
+    box-shadow: 0 3px oklch(var(--red));
+    transition: transform .12s, box-shadow .12s, background-color .15s;
+  }
+  .home .pill::before {
+    content: '';
+    position: absolute;
+    inset: -5px -2px;
+    border-radius: inherit;
+  }
+  .home .pill:active {
+    box-shadow: none;
+    color: oklch(var(--on-coral));
+    transition-duration: .06s;
+  }
+  .home .pill:active .pill-handle {
+    color: inherit;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .home .pill:active {
+      transform: translateY(3px);
+    }
   }
 
   /* Project cards. */
@@ -216,7 +284,6 @@ html[data-season='december'] .site-wordmark {
   position: relative;
 }
 html[data-season='december'] .site-wordmark::after {
-  content: '';
   position: absolute;
   left: calc(100% + 7px);
   top: 50%;
@@ -225,6 +292,10 @@ html[data-season='december'] .site-wordmark::after {
   transform: translateY(-50%);
   pointer-events: none;
   background-color: oklch(var(--gold));
+}
+.eclipse::after,
+html[data-season='december'] .site-wordmark::after {
+  content: '';
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0.5C8.9 5.1 10.9 7.1 15.5 8C10.9 8.9 8.9 10.9 8 15.5C7.1 10.9 5.1 8.9 0.5 8C5.1 7.1 7.1 5.1 8 0.5Z'/%3E%3C/svg%3E")
     center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0.5C8.9 5.1 10.9 7.1 15.5 8C10.9 8.9 8.9 10.9 8 15.5C7.1 10.9 5.1 8.9 0.5 8C5.1 7.1 7.1 5.1 8 0.5Z'/%3E%3C/svg%3E")
@@ -350,11 +421,58 @@ html.dark[data-season='december'] .drift-crest {
 }
 
 /* A small link card between the introduction and Projects. The full post stays on Notes. */
-.latest-note { max-width: 47.5rem; }
+.latest-note {
+  --sheet-offset: 6px;
+  --sheet-angle: .25deg;
+  position: relative;
+  isolation: isolate;
+  max-width: 47.5rem;
+  border-radius: 1.25rem;
+}
+.latest-note::before,
+.latest-note::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  transition: transform .2s ease-out;
+}
+.latest-note::before {
+  inset: 0 8px;
+  background: oklch(var(--coral));
+  transform: translate(calc(-1 * var(--sheet-offset)), calc(2 * var(--sheet-offset))) rotate(calc(-2 * var(--sheet-angle)));
+}
+.latest-note::after {
+  inset: 0 1px;
+  background: oklch(var(--coral-soft));
+  border: 1px solid oklch(var(--coral) / .55);
+  transform: translate(var(--sheet-offset), var(--sheet-offset)) rotate(var(--sheet-angle));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .latest-note:focus-within {
+    --sheet-offset: 9px;
+    --sheet-angle: .55deg;
+  }
+  @media (hover: hover) {
+    .latest-note:hover {
+      --sheet-offset: 9px;
+      --sheet-angle: .55deg;
+    }
+  }
+  .latest-note:active {
+    --sheet-offset: 2px;
+    --sheet-angle: 0deg;
+  }
+  .latest-note:active::before,
+  .latest-note:active::after {
+    transition-duration: .06s;
+  }
+}
 .latest-note-card {
   display: flex; align-items: center; gap: clamp(.65rem, 3vw, 1.35rem);
   padding: clamp(.85rem, 3.5vw, 1.25rem);
-  border: 1px solid oklch(var(--divider)); border-radius: 1.25rem;
+  border: 1px solid oklch(var(--divider)); border-radius: inherit;
   background: oklch(var(--surface)); color: oklch(var(--ink));
   text-decoration: none; transition: border-color .18s, background-color .18s;
 }
