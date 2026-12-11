@@ -5,6 +5,8 @@
 
   const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
   const rnd = Math.random
+  const FRAME_MS = 1000 / 30
+  const MAX_PIXELS = 1_440_000
   const DRIFT_F = 'M-24 22C45 22 95 15 175 15C280 15 355 27 465 27C570 27 635 17 740 17C845 17 895 26 995 26C1100 26 1145 14 1245 14C1345 14 1395 23 1464 23'
   const lg = (id, y1, m) => `<linearGradient id="${id}" x1="0" y1="${y1}" x2="0" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0" class="${id}0"/><stop offset="${m}" class="${id}1"/><stop offset="1" class="${id}2"/></linearGradient>`
   const DRIFT =
@@ -12,6 +14,7 @@
     '<path class="drift-back" fill="url(#db)" d="M-24 16C35 16 85 23 155 23C255 23 325 12 435 12C555 12 625 24 735 24C845 24 915 11 1020 11C1145 11 1285 22 1365 20C1410 19 1435 18 1464 18V64H-24Z"/>' +
     `<g class="drift-front-wrap"><path class="drift-front" fill="url(#df)" d="${DRIFT_F}V64H-24Z"/><g clip-path="url(#dc)"><path class="drift-shade" d="${DRIFT_F}V64H-24Z" transform="translate(0 4.5)"/><path class="drift-crest" d="${DRIFT_F}" vector-effect="non-scaling-stroke"/></g></g></svg>`
   let el, ctx, drift, flakes = [], w = 0, h = 0, raf = 0, last = 0, color = '', dark = false
+  let resizePending = false
 
   // Dark keeps the original lighter-touch parameters; light boosts count, size and
   // alpha so cool-toned flakes stay legible at a glance on warm near-white paper.
@@ -53,12 +56,16 @@
 
   const resize = () => {
     const pw = w, ph = h
-    w = innerWidth
-    h = innerHeight
-    const dpr = Math.min(devicePixelRatio || 1, 2)
-    el.width = Math.round(w * dpr)
-    el.height = Math.round(h * dpr)
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    w = el.clientWidth
+    h = el.clientHeight
+    if (!w || !h) return
+    resizePending = false
+    const dpr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(MAX_PIXELS / (w * h)))
+    const width = Math.round(w * dpr)
+    const height = Math.round(h * dpr)
+    if (el.width !== width) el.width = width
+    if (el.height !== height) el.height = height
+    ctx.setTransform(width / w, 0, 0, height / h, 0, 0)
 
     if (pw && ph && flakes.length) {
       for (const f of flakes) { f.x *= w / pw; f.y *= h / ph }
@@ -72,6 +79,10 @@
   const tick = (now) => {
     raf = 0
     if (!el || document.hidden || mq.matches || root.dataset.season !== 'december') return
+    raf = requestAnimationFrame(tick)
+    if (last && now - last < FRAME_MS - 2) return
+    if (resizePending) resize()
+    if (!w || !h) return
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016
     last = now
     const t = now / 1000
@@ -98,7 +109,6 @@
       ctx.fill()
     }
     ctx.globalAlpha = 1
-    raf = requestAnimationFrame(tick)
   }
 
   const stop = () => { if (raf) cancelAnimationFrame(raf); raf = last = 0 }
@@ -127,13 +137,12 @@
       ctx = el.getContext('2d')
       if (!ctx) return teardown()
       readTheme()
-      resize()
     }
-    if (!document.hidden && !raf) { last = 0; raf = requestAnimationFrame(tick) }
+    if (!document.hidden && !raf) { resizePending = true; last = 0; raf = requestAnimationFrame(tick) }
   }
 
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()))
-  addEventListener('resize', () => el && resize(), { passive: true })
+  addEventListener('resize', () => { resizePending = true }, { passive: true })
   mq.addEventListener('change', () => (mq.matches ? teardown() : start()))
   new MutationObserver(() => {
     if (root.dataset.season !== 'december') teardown(true)

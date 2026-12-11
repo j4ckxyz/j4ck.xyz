@@ -4,6 +4,7 @@ const token = (name) => `oklch(var(--${name}) / <alpha-value>)`
 export default {
   content: ['./index.html', './projects.html', './now.html', './weeks.html', './404.html', './scripts/render.mjs'],
   darkMode: 'class',
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       colors: {

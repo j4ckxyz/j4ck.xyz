@@ -38,6 +38,7 @@
 :root {
   color-scheme: light;
   --paper: 0.99 0.003 60;
+  --night-paper: 0.17 0.006 30;
   --surface: 0.955 0.004 40;
   --ink: 0.16 0.006 30;
   --divider: 0.88 0.006 30;
@@ -57,7 +58,7 @@
 
 :root.dark {
   color-scheme: dark;
-  --paper: 0.17 0.006 30;
+  --paper: var(--night-paper);
   --surface: 0.235 0.008 30;
   --ink: 0.95 0.006 60;
   --divider: 0.32 0.008 30;
@@ -144,21 +145,38 @@ html.dark[data-season='december'] {
 }
 
 @layer components {
-  .home,
-  .home nav .bg-paper {
-    transition: background-color .32s, color .18s;
+  #theme-toggle,
+  .home .pill,
+  .latest-note-card {
+    touch-action: manipulation;
   }
-  .eclipse {
-    transition: box-shadow .45s;
-  }
-  .eclipse::before {
-    content: '';
+  .eclipse::before,
+  .eclipse-moon,
+  .eclipse-moon::before {
     position: absolute;
     inset: 0;
     border-radius: inherit;
+  }
+  .eclipse-moon {
     background: oklch(var(--fir, var(--coral)));
     transform: translate(-42%, 41%) scale(.26);
-    transition: transform .62s cubic-bezier(.25, .7, .24, 1), background-color .42s, box-shadow .55s;
+    transition: transform .62s cubic-bezier(.25, .7, .24, 1);
+  }
+  .eclipse::before,
+  .eclipse-moon::before {
+    content: '';
+    opacity: 0;
+    transition: opacity .42s;
+  }
+  .eclipse::before {
+    box-shadow: 0 0 5px oklch(var(--coral)), 0 0 28px oklch(var(--red) / .32), 0 0 80px oklch(var(--red) / .16);
+  }
+  .eclipse-moon::before {
+    background: oklch(var(--night-paper));
+    box-shadow:
+      inset -4px 5px 27px oklch(var(--red) / .2),
+      inset 1px -2px 8px oklch(var(--coral) / .22),
+      0 0 14px oklch(var(--coral));
   }
   .eclipse::after {
     position: absolute;
@@ -171,16 +189,12 @@ html.dark[data-season='december'] {
     transform: scale(.1);
     transition: opacity .2s, transform .2s;
   }
-  .dark .eclipse {
-    box-shadow: 0 0 5px oklch(var(--coral)), 0 0 28px oklch(var(--red) / .32), 0 0 80px oklch(var(--red) / .16);
+  .dark .eclipse::before,
+  .dark .eclipse-moon::before {
+    opacity: 1;
   }
-  .dark .eclipse::before {
+  .dark .eclipse-moon {
     transform: translate(4%, -3%) scale(.916);
-    background: oklch(var(--paper));
-    box-shadow:
-      inset -4px 5px 27px oklch(var(--red) / .2),
-      inset 1px -2px 8px oklch(var(--coral) / .22),
-      0 0 14px oklch(var(--coral));
   }
   .dark .eclipse::after {
     opacity: 1;
@@ -222,7 +236,7 @@ html.dark[data-season='december'] {
   .home .pill {
     position: relative;
     box-shadow: 0 3px oklch(var(--red));
-    transition: transform .12s, box-shadow .12s, background-color .15s;
+    transition: transform .12s;
   }
   .home .pill::before {
     content: '';
@@ -330,7 +344,7 @@ html[data-season='december'] .december-snow {
   position: fixed;
   inset: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
   pointer-events: none;
   z-index: 40;
 }
@@ -450,11 +464,17 @@ html.dark[data-season='december'] .drift-crest {
   transform: translate(var(--sheet-offset), var(--sheet-offset)) rotate(var(--sheet-angle));
 }
 @media (prefers-reduced-motion: no-preference) {
-  .latest-note:focus-within {
+  @media (hover: none) {
+    .latest-note::before,
+    .latest-note::after {
+      transition-duration: .1s;
+    }
+  }
+  .latest-note:has(> .latest-note-card:focus-visible) {
     --sheet-offset: 9px;
     --sheet-angle: .55deg;
   }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .latest-note:hover {
       --sheet-offset: 9px;
       --sheet-angle: .55deg;
@@ -474,9 +494,12 @@ html.dark[data-season='december'] .drift-crest {
   padding: clamp(.85rem, 3.5vw, 1.25rem);
   border: 1px solid oklch(var(--divider)); border-radius: inherit;
   background: oklch(var(--surface)); color: oklch(var(--ink));
-  text-decoration: none; transition: border-color .18s, background-color .18s;
+  text-decoration: none;
 }
-.latest-note-card:hover { border-color: oklch(var(--red-text) / .6); background: oklch(var(--coral-soft)); }
+@media (hover: hover) and (pointer: fine) {
+  .latest-note-card:hover { border-color: oklch(var(--red-text) / .6); background: oklch(var(--coral-soft)); }
+  .latest-note-card:hover .latest-note-action { text-decoration: underline; text-underline-offset: .23em; }
+}
 .latest-note-main { display: grid; gap: .35rem; flex: 1; min-width: 0; }
 .latest-note-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem .65rem; font-size: .8125rem; color: oklch(var(--ink) / .74); }
 .latest-note-label { color: oklch(var(--red-text)); font-weight: 770; }
@@ -484,7 +507,6 @@ html.dark[data-season='december'] .drift-crest {
 .latest-note-title { font-size: clamp(1rem, 2.5vw, 1.2rem); line-height: 1.2; font-weight: 750; }
 .latest-note-copy { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; line-height: 1.5; color: oklch(var(--ink) / .86); }
 .latest-note-action { margin-top: .2rem; font-size: .8125rem; font-weight: 700; }
-.latest-note-card:hover .latest-note-action { text-decoration: underline; text-underline-offset: .23em; }
 .latest-note-media {
   position: relative; display: grid; place-items: center; overflow: hidden; flex: none;
   width: clamp(3.8rem, 20vw, 8.5rem); aspect-ratio: 5 / 4;
@@ -497,4 +519,3 @@ html.dark[data-season='december'] .drift-crest {
 }
 .latest-note-media img:not([hidden]) + .latest-note-media-badge { align-self: end; justify-self: start; margin: .25rem; }
 .latest-note [hidden] { display: none; }
-@media (prefers-reduced-motion: reduce) { .latest-note-card { transition: none; } }
