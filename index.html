@@ -31,6 +31,25 @@
           </ul>
         </section>
 
+        <aside class="latest-note" aria-label="From Notes">
+          <a class="latest-note-card" href="https://notes.j4ck.xyz/" data-latest-note
+            aria-labelledby="latest-note-label" aria-describedby="latest-note-copy">
+            <span class="latest-note-main">
+              <span class="latest-note-meta">
+                <span id="latest-note-label" class="latest-note-label">Latest on Notes</span>
+                <time data-note-date hidden></time>
+              </span>
+              <span id="latest-note-title" class="latest-note-title" data-note-title hidden></span>
+              <span id="latest-note-copy" class="latest-note-copy" data-note-copy>Read my latest posts on Notes.</span>
+              <span class="latest-note-action"><span data-note-action>Browse Notes</span> <span aria-hidden="true">↗</span></span>
+            </span>
+            <span class="latest-note-media" data-note-media hidden>
+              <img alt="" width="140" height="110" loading="lazy" decoding="async" referrerpolicy="no-referrer" hidden />
+              <span class="latest-note-media-badge" data-note-badge></span>
+            </span>
+          </a>
+        </aside>
+
         <section id="projects" class="grid scroll-mt-6 gap-8 py-14">
           <div class="flex flex-wrap items-baseline justify-between gap-4">
             <h2 class="font-display text-4xl leading-tight">Projects</h2>
@@ -52,5 +71,6 @@
       </main>
     </div>
 
+    <script type="module" src="/scripts/latest-note.mjs"></script>
   </body>
 </html>

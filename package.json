@@ -8,7 +8,7 @@
     "start": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test 'scripts/now/test/*.test.mjs'"
+    "test": "node --test 'scripts/now/test/*.test.mjs' 'scripts/test/*.test.mjs'"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",

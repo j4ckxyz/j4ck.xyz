@@ -348,3 +348,35 @@ html.dark[data-season='december'] .drift-crest {
     height: 44px;
   }
 }
+
+/* A small link card between the introduction and Projects. The full post stays on Notes. */
+.latest-note { max-width: 47.5rem; }
+.latest-note-card {
+  display: flex; align-items: center; gap: clamp(.65rem, 3vw, 1.35rem);
+  padding: clamp(.85rem, 3.5vw, 1.25rem);
+  border: 1px solid oklch(var(--divider)); border-radius: 1.25rem;
+  background: oklch(var(--surface)); color: oklch(var(--ink));
+  text-decoration: none; transition: border-color .18s, background-color .18s;
+}
+.latest-note-card:hover { border-color: oklch(var(--red-text) / .6); background: oklch(var(--coral-soft)); }
+.latest-note-main { display: grid; gap: .35rem; flex: 1; min-width: 0; }
+.latest-note-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem .65rem; font-size: .8125rem; color: oklch(var(--ink) / .74); }
+.latest-note-label { color: oklch(var(--red-text)); font-weight: 770; }
+.latest-note-title, .latest-note-copy { overflow-wrap: anywhere; }
+.latest-note-title { font-size: clamp(1rem, 2.5vw, 1.2rem); line-height: 1.2; font-weight: 750; }
+.latest-note-copy { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; line-height: 1.5; color: oklch(var(--ink) / .86); }
+.latest-note-action { margin-top: .2rem; font-size: .8125rem; font-weight: 700; }
+.latest-note-card:hover .latest-note-action { text-decoration: underline; text-underline-offset: .23em; }
+.latest-note-media {
+  position: relative; display: grid; place-items: center; overflow: hidden; flex: none;
+  width: clamp(3.8rem, 20vw, 8.5rem); aspect-ratio: 5 / 4;
+  background: oklch(var(--paper)); border-radius: .7rem; border: 1px solid oklch(var(--divider));
+}
+.latest-note-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.latest-note-media-badge {
+  position: relative; display: inline-block; background: oklch(var(--paper)); color: oklch(var(--ink));
+  padding: .17rem .35rem; border-radius: .28rem; font-weight: 700; font-size: .66rem; white-space: nowrap;
+}
+.latest-note-media img:not([hidden]) + .latest-note-media-badge { align-self: end; justify-self: start; margin: .25rem; }
+.latest-note [hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .latest-note-card { transition: none; } }
