@@ -1,6 +1,33 @@
 {
   "entries": [
     {
+      "week": "2026-12-07",
+      "generatedAt": "2026-12-15T04:32:27.199Z",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "items": [
+        {
+          "text": "Building TrackRelay, a Discord bot that turns music links into shareable cards.",
+          "url": "https://github.com/j4ckxyz/trackrelay"
+        },
+        {
+          "text": "Building a self-hosted service for scrobbling music to Teal.fm.",
+          "url": "https://bsky.app/profile/j4ck.xyz/post/3n4kwlqtyukap"
+        },
+        {
+          "text": "Listening to Queen's A Day at the Races on vinyl.",
+          "url": "https://bsky.app/profile/j4ck.xyz/post/3n4fxc53nt2kj"
+        },
+        {
+          "text": "Adding an eclipse theme transition and Notes section to a personal site.",
+          "url": "https://github.com/j4ckxyz/j4ck.xyz/pull/17"
+        },
+        {
+          "text": "Experimenting with AI video generation in Blender.",
+          "url": "https://bsky.app/profile/j4ck.xyz/post/3n4klrlqexe7j"
+        }
+      ]
+    },
+    {
       "week": "2026-11-30",
       "generatedAt": "2026-12-07T21:26:57.228Z",
       "model": "deepseek/deepseek-v4.1-flash",
