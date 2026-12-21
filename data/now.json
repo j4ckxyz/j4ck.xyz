@@ -1,6 +1,29 @@
 {
   "entries": [
     {
+      "week": "2026-12-14",
+      "generatedAt": "2026-12-21T17:36:39.679Z",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "items": [
+        {
+          "text": "Building Lantern, a desk device that runs an AI agent.",
+          "url": "https://github.com/j4ckxyz/lantern/pull/19"
+        },
+        {
+          "text": "Launching Dear Human, where an AI agent writes your year in review.",
+          "url": "https://bsky.app/profile/j4ck.xyz/post/3n54wwg3awxrx"
+        },
+        {
+          "text": "Trying to write a better driver for a cheap drawing tablet.",
+          "url": "https://bsky.app/profile/j4ck.xyz/post/3n53vp344hqi3"
+        },
+        {
+          "text": "Tinkering with AI agents you can talk to out loud.",
+          "url": "https://bsky.app/profile/j4ck.xyz/post/3n4svgdvgdm26"
+        }
+      ]
+    },
+    {
       "week": "2026-12-07",
       "generatedAt": "2026-12-15T04:32:27.199Z",
       "model": "deepseek/deepseek-v4.1-flash",
