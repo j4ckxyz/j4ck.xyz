@@ -1,6 +1,33 @@
 {
   "entries": [
     {
+      "week": "2026-12-21",
+      "generatedAt": "2026-12-28T18:35:38.383Z",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "items": [
+        {
+          "text": "Assembling a Raspberry Pi desk assistant that listens and talks back.",
+          "url": "https://bsky.app/profile/j4ck.xyz/post/3n5gxzw4m3rdk"
+        },
+        {
+          "text": "Building an AT Protocol winter game where you save a star.",
+          "url": "https://bsky.app/profile/j4ck.xyz/post/3n5gl3vf5ds2a"
+        },
+        {
+          "text": "Starting a note-taking app that blends OneNote and Notion.",
+          "url": "https://bsky.app/profile/j4ck.xyz/post/3n5763otqu2si"
+        },
+        {
+          "text": "Trying out a pile of new browsers for everyday use.",
+          "url": "https://bsky.app/profile/j4ck.xyz/post/3n5bg47x73nu2"
+        },
+        {
+          "text": "Ordering a screenless fitness tracker to start collecting health data.",
+          "url": "https://bsky.app/profile/j4ck.xyz/post/3n5kv5h2sfa6i"
+        }
+      ]
+    },
+    {
       "week": "2026-12-14",
       "generatedAt": "2026-12-21T17:36:39.679Z",
       "model": "deepseek/deepseek-v4.1-flash",
