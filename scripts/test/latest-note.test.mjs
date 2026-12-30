@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {excerpt, latestNote} from '../latest-note.mjs'
+import {excerpt, latestNote, latestNotes} from '../latest-note.mjs'
 
 const link = 'https://notes.j4ck.xyz/2026/12/11/example.html'
 const item = (overrides = {}) => ({url:link, date_published:'2026-12-11T06:58:06Z', ...overrides})
@@ -39,4 +39,10 @@ test('rejects unsafe links and finds the newest dated actual Notes post', () => 
   assert.equal(latestNote({items:[old,good]}).copy,'Latest')
   assert.equal(latestNote({items:[]}),null)
   assert.equal(latestNote(null),null)
+})
+
+test('returns the newest few posts in order', () => {
+  const items = ['2026-01-01','2026-01-03','2026-01-02'].map(date => item({date_published:date,content_text:date}))
+  assert.deepEqual(latestNotes({items}, undefined, 2).map(n => n.copy),['2026-01-03','2026-01-02'])
+  assert.deepEqual(latestNotes({}, undefined, 2),[])
 })

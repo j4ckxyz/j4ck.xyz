@@ -3,14 +3,12 @@
 //
 //   <!--meta:PAGE-->      title, description, Open Graph / Twitter tags, icons, fonts, CSS, theme script
 //   <!--nav:PAGE-->       top bar (marks the current page) + theme toggle wiring
-//   <!--projects[:h2]-->  project cards from data/projects.json (card titles h3 by default)
-//   <!--now:panel-->      latest Now week (home page)
+//   <!--avatar-->         the blinking avatar in the headline
+//   <!--projects-->       pinned GitHub repos (data/pins.json) with words and pictures from data/projects.json
+//   <!--now:lines-->      latest Now week as one running sentence (home page)
 //   <!--now:weeks-->      every Now week grouped by year (/weeks)
 //   %YEAR%                current year
-//   %AGE%                 Jack's age from data/site.json
 //   %v:/path%             public file path with a content-hash ?v= for cache busting
-//
-// Tailwind scans this file, so class names written here are kept in the CSS.
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -19,44 +17,34 @@ import { isoWeek, mondayOf, weekId, weekRange } from './now/week.mjs'
 const root = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url))
 export const NOW_FILE = root('data/now.json')
 export const PROJECTS_FILE = root('data/projects.json')
-export const SITE_FILE = root('data/site.json')
+export const PINS_FILE = root('data/pins.json')
 export const SITE = 'https://j4ck.xyz'
 
+const HELLO = "I'm Jack. I make apps for the open web, for music and for the fun of it."
+
 export const PAGES = {
-  home: {
-    path: '/',
-    title: 'j4ck.xyz',
-    description: 'Jack. %AGE%, building on the open web. AI, the decentralised web, guitar and a lot of music.',
-    og: 'home',
-    ogAlt: 'Jack. %AGE%, building on the open web.',
-  },
+  home: { path: '/', title: 'j4ck.xyz', description: HELLO, og: 'home', ogAlt: HELLO },
   projects: {
     path: '/projects',
-    title: 'Projects · j4ck.xyz',
-    description: 'Things Jack has built: tools for Bluesky, AI agents and music.',
+    title: "What I've made · j4ck.xyz",
+    description: 'My open source apps for Bluesky, music and AI.',
     og: 'projects',
-    ogAlt: "Jack's projects",
+    ogAlt: "What I've made",
   },
-  notfound: {
-    path: '/404',
-    title: 'Not found · j4ck.xyz',
-    description: "This page doesn't exist.",
-    og: 'home',
-    ogAlt: 'Jack. %AGE%, building on the open web.',
-  },
+  notfound: { path: '/404', title: 'Not found · j4ck.xyz', description: "This page doesn't exist.", og: 'home', ogAlt: HELLO },
   now: {
     path: '/now',
-    title: 'Now · j4ck.xyz',
-    description: 'What Jack has been up to this week.',
+    title: "This week I've been · j4ck.xyz",
+    description: "What I've been up to this week.",
     og: 'now',
-    ogAlt: 'What Jack is up to this week',
+    ogAlt: "What I've been up to this week",
   },
   weeks: {
     path: '/weeks',
-    title: 'Past weeks · j4ck.xyz',
-    description: "Every weekly Now update from Jack, by week number.",
+    title: 'Every week so far · j4ck.xyz',
+    description: "What I've been up to, week by week.",
     og: 'now',
-    ogAlt: 'What Jack is up to this week',
+    ogAlt: "What I've been up to this week",
   },
 }
 
@@ -80,13 +68,10 @@ export function versioned(publicPath) {
   return `${publicPath}?v=${hash}`
 }
 
-// Facts kept current by the weekly job (age comes from the BIRTHDATE secret).
-export const loadSite = () => readJson(SITE_FILE, { age: 17 })
-
 /* --- <head> --------------------------------------------------------------- */
 
 // --paper from styles/main.css as hex, for <meta name="theme-color">.
-const PAPER_HEX = { light: '#fdfbfa', dark: '#120e0e' }
+const PAPER_HEX = { light: '#ffffff', dark: '#121213' }
 
 const THEME_SCRIPT = `<!-- Theme: follows the system (live) unless the visitor picks the other one.
          Picking the theme that matches the system again returns to auto. -->
@@ -157,7 +142,6 @@ export function renderMeta(pageKey) {
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="${esc(p.ogAlt)}" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:creator" content="@jglypt" />
     <meta name="twitter:image" content="${image}" />
 
     <link rel="me" href="https://sifa.id/p/j4ck.xyz" />
@@ -170,63 +154,74 @@ export function renderMeta(pageKey) {
     <link rel="apple-touch-icon" sizes="180x180" href="${versioned('/apple-touch-icon.png')}" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <link rel="preload" href="/fonts/caprasimo-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/styles/main.css" />`
 }
 
 /* --- Nav ------------------------------------------------------------------ */
 
 export function renderNav(pageKey) {
-  // Projects and Now are sections of the home page. /projects and /now only
-  // exist to carry their own share cards, and send people to these anchors.
   const base = pageKey === 'home' ? '' : '/'
-  const targets = { projects: `${base}#projects`, now: `${base}#now`, notes: 'https://notes.j4ck.xyz/' }
-  const link = (key, label) => {
-    const current = pageKey === 'weeks' && key === 'now'
-    return `<a href="${targets[key]}"${current ? ' aria-current="page"' : ''} class="inline-flex h-11 items-center rounded-full px-1.5 font-semibold hover:bg-coral-soft active:bg-coral min-[390px]:px-2.5 sm:h-9 sm:px-3${current ? ' bg-coral-soft' : ''}">${label}</a>`
-  }
-  // The links sit on their own paper capsule so they never have to be read
-  // against the decorative red circle behind them.
-  return `<nav class="relative flex items-center gap-2 px-3 py-4 text-xs min-[360px]:px-[clamp(16px,5vw,72px)] min-[360px]:text-sm sm:gap-3">
-        <a href="/" class="site-wordmark font-display mr-auto inline-flex min-h-11 items-center text-sm min-[360px]:text-base sm:text-lg">j4ck.xyz</a>
-        <div class="flex items-center gap-0.5 rounded-full border-2 border-ink bg-paper p-1">
-        ${link('projects', 'Projects')}
-        ${link('now', 'Now')}
-        ${link('notes', 'Notes')}
-        <button id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" class="relative hidden h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-coral-soft active:bg-coral sm:h-9 sm:w-9 [.js_&]:inline-flex">
-          <svg class="dark:hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-          <svg class="hidden dark:block" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-        </button>
-        </div>
+  return `<header class="wrap top">
+      <a class="bare" href="/" style="font-weight: 600">j4ck.xyz</a>
+      <nav aria-label="Main">
+        <a class="bare" href="${base}#projects">Projects</a>
+        <a class="bare" href="${base}#about">About</a>
+        <a class="bare" href="${base}#notes">Notes</a>
+        <a class="bare opt" href="https://blog.j4ck.xyz">Blog</a>
+        <button id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M10 1.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor" /></svg></button>
       </nav>
-      <script>document.getElementById('theme-toggle').addEventListener('click', window.toggleTheme); window.syncThemeButton();</script>`
+    </header>
+    <script>document.getElementById('theme-toggle').addEventListener('click', window.toggleTheme); window.syncThemeButton();</script>`
+}
+
+/* --- Avatar --------------------------------------------------------------- */
+
+// The weekly job copies the avatar from Bluesky. The blink is drawn over the
+// eyes of this particular picture, so any other one is shown without it.
+const BLINKS = '48ca60447c0163baa59210d8e7795981650d089f9a49f856ef2f39580ee31819'
+
+export function renderAvatar() {
+  const hash = createHash('sha256').update(readFileSync(root('public/avatar.png'))).digest('hex')
+  return `<span class="me"><img src="${versioned('/avatar.png')}" alt="" width="256" height="256" />${hash === BLINKS ? '<i></i><i></i>' : ''}</span>`
 }
 
 /* --- Projects ------------------------------------------------------------- */
 
-export const PROJECT_STYLES = {
-  // body: muted body text, except on red where white needs full strength for 4.5:1.
-  ink: { card: 'bg-inverse text-on-inverse', tag: 'text-tag-on-ink', body: 'opacity-85' },
-  red: { card: 'bg-red text-on-red', tag: 'text-on-red', body: '' },
-  coral: { card: 'bg-coral text-on-coral', tag: 'text-on-coral', body: 'opacity-85' },
-  surface: { card: 'bg-surface text-ink', tag: 'text-tag-on-surface', body: 'opacity-85' },
+// The projects shown are whatever is pinned on GitHub, in that order
+// (scripts/update-pins.mjs). data/projects.json adds my own words and a
+// picture; a pin without an entry there falls back to its GitHub description.
+export function loadProjects(pins = readJson(PINS_FILE, { pins: [] }).pins, extras = readJson(PROJECTS_FILE, {})) {
+  return pins.map((pin) => {
+    const extra = extras[pin.repo] || {}
+    return { name: extra.name || pin.repo, url: pin.url, body: extra.body || pin.description || '', image: extra.image || null, stars: pin.stars || 0 }
+  })
 }
 
-export const loadProjects = () => readJson(PROJECTS_FILE, { projects: [] }).projects
+// First one leads, then a narrow and a wide side by side, then words on the left.
+const SLOTS = ['lead', 'narrow', 'wide', 'left', 'narrow', 'wide']
+const slot = (i, count) => (SLOTS[i] === 'narrow' && i === count - 1 ? 'lead' : SLOTS[i] || 'lead')
 
-export function renderProjects(projects, heading = 'h3') {
+function renderPicture(image) {
+  if (!image) return ''
+  const img = (src, cls) =>
+    `<img class="shot${cls}" src="${versioned(src)}" alt="${esc(image.alt)}" width="${image.width}" height="${image.height}" loading="lazy" />`
+  // Lazy pictures inside the hidden theme are never downloaded.
+  const pictures = image.dark ? img(image.light, ' only-light') + img(image.dark, ' only-dark') : img(image.light, '')
+  return `<div class="pic">${pictures}</div>`
+}
+
+export function renderProjects(projects) {
   return projects
-    .map((p) => {
-      const s = PROJECT_STYLES[p.style] || PROJECT_STYLES.surface
-      return `<li>
-              <a href="${esc(p.url)}" class="card group ${s.card}">
-                <div class="card-head"><${heading} class="font-display text-2xl decoration-2 underline-offset-4 group-hover:underline">${esc(p.name)}</${heading}><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></div>
-                <p class="${s.body}">${esc(p.body)}</p>
-                <span class="card-tag ${s.tag}">${esc(p.tag)}</span>
-              </a>
-            </li>`
-    })
+    .map(
+      (p, i) => `          <article class="project project-${slot(i, projects.length)}">
+            ${renderPicture(p.image)}
+            <div class="words">
+              <h3><a href="${esc(p.url)}">${esc(p.name)}</a></h3>
+              <p>${esc(p.body)}</p>${p.stars >= 10 ? `\n              <p class="stars small mute">${p.stars} stars on GitHub</p>` : ''}
+            </div>
+          </article>`,
+    )
     .join('\n')
 }
 
@@ -251,49 +246,26 @@ export const loadNow = () => {
 
 // Week maths live in ./now/week.mjs (ISO weeks, Monday to Sunday, Europe/London).
 export { isoWeek, weekId, weekRange }
-export const weekLabel = (iso) => `Week ${isoWeek(iso).week} · ${weekRange(iso)}`
 
-const DOTS = ['bg-red', 'bg-dot-coral']
-
-function renderItems(items, { size = 'text-lg' } = {}) {
-  return items
-    .map((item, i) => {
-      const text = esc(item.text)
-      const body = item.url
-        ? `<a href="${esc(item.url)}" class="decoration-2 underline-offset-4 hover:underline">${text}<svg class="arrow ml-1.5 inline-block h-[0.8em] w-[0.8em] align-baseline opacity-60" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>`
-        : text
-      return `<li class="grid grid-cols-[14px_minmax(0,1fr)] items-baseline gap-[18px]"><span class="h-3.5 w-3.5 translate-y-px rounded-full ${DOTS[i % 2]}" aria-hidden="true"></span><p class="${size} leading-relaxed">${body}</p></li>`
-    })
-    .join('\n')
+// "This week I've been" + the week's first few lines, joined into one sentence.
+export const HOME_LINES = 4
+export function sentence(items) {
+  return items.map((item, i) => {
+    const text = item.text.replace(/[.!?]$/, '')
+    const last = i === items.length - 1
+    return { url: item.url, text: `${last && i > 0 ? 'and ' : ''}${text[0].toLowerCase()}${text.slice(1)}${last ? '.' : ','}` }
+  })
 }
 
-// The dark panel on the home page: latest week only.
-export function renderNowPanel(entries) {
-  const latest = entries[0] || NOW_FALLBACK
-  const meta = latest.week
-    ? `<p class="mt-3 text-sm text-on-inverse/70">${esc(weekLabel(latest.week))}</p>
-          <p class="mt-1 text-sm text-on-inverse/70">Summarised weekly from my GitHub and Bluesky.</p>`
-    : ''
-  const history =
-    entries.length > 1
-      ? `<a href="/weeks" class="mt-3 inline-flex min-h-11 items-center text-sm font-semibold underline decoration-2 underline-offset-4 decoration-current/40 hover:decoration-current">Past weeks →</a>`
-      : ''
-  return `<div>
-          <h2 class="font-display text-4xl leading-tight">Now</h2>
-          ${meta}
-          ${history}
-        </div>
-        <ul class="grid gap-[22px]">
-${renderItems(latest.items)}
-        </ul>`
-}
+const renderLines = (items) =>
+  items.map(({ text, url }) => `            <li>${url ? `<a href="${esc(url)}">${esc(text)}</a>` : esc(text)}</li>`).join('\n')
+
+export const renderNowLines = (entries) => renderLines(sentence((entries[0] || NOW_FALLBACK).items.slice(0, HOME_LINES)))
 
 // /weeks: every entry, grouped by year, labelled by ISO week number.
 // Each week has an id (e.g. #2026-w44) so a single week can be linked.
 export function renderWeeks(entries) {
-  if (entries.length === 0) {
-    return `<p class="text-lg text-ink/80">No updates yet. They'll start appearing here each week.</p>`
-  }
+  if (entries.length === 0) return `      <p>No weeks yet. The first one will appear here soon.</p>`
   const years = new Map()
   for (const entry of entries) {
     const { year } = isoWeek(entry.week)
@@ -302,19 +274,19 @@ export function renderWeeks(entries) {
   }
   return [...years.entries()]
     .map(
-      ([year, list]) => `<section class="grid gap-8" aria-labelledby="y${year}">
-          <h2 id="y${year}" class="font-display text-4xl leading-tight">${year}</h2>
+      ([year, list]) => `      <section class="year" aria-labelledby="y${year}">
+        <h2 id="y${year}" class="big">${year}</h2>
 ${list
   .map(
-    (entry) => `          <article id="${weekId(entry.week)}" class="grid scroll-mt-6 gap-4 border-t-2 border-divider pt-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-16">
-            <h3 class="font-display text-2xl leading-tight">Week ${isoWeek(entry.week).week}<span class="mt-1 block font-sans text-sm font-normal text-ink/70">${esc(weekRange(entry.week))}</span></h3>
-            <ul class="grid gap-4">
-${renderItems(entry.items, { size: 'text-base' })}
-            </ul>
-          </article>`,
+    (entry) => `        <article id="${weekId(entry.week)}" class="grid">
+          <h3>Week ${isoWeek(entry.week).week}<span class="mute">${esc(weekRange(entry.week))}</span></h3>
+          <ul class="lines">
+${renderLines(entry.items)}
+          </ul>
+        </article>`,
   )
   .join('\n')}
-        </section>`,
+      </section>`,
     )
     .join('\n')
 }
@@ -326,10 +298,10 @@ export function renderPage(html) {
   return html
     .replace(/<!--meta:(\w+)-->/, (_, key) => renderMeta(key))
     .replace(/<!--nav:(\w+)-->/, (_, key) => renderNav(key))
-    .replace(/<!--projects(?::(h[23]))?-->/, (_, h) => renderProjects(loadProjects(), h || 'h3'))
-    .replace('<!--now:panel-->', () => renderNowPanel(now))
+    .replace('<!--avatar-->', renderAvatar)
+    .replace('<!--projects-->', () => renderProjects(loadProjects()))
+    .replace('<!--now:lines-->', () => renderNowLines(now))
     .replace('<!--now:weeks-->', () => renderWeeks(now))
     .replaceAll('%YEAR%', String(new Date().getFullYear()))
-    .replaceAll('%AGE%', String(loadSite().age))
     .replace(/%v:([^%]+)%/g, (_, path) => versioned(path))
 }

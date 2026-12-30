@@ -4,8 +4,7 @@ name: Weekly site update
 #    of GitHub + Bluesky activity, using only that week's items (needs the
 #    OPENROUTER_API_KEY secret; skipped without it). Does nothing if that week
 #    already has an entry. Run by hand with a week (e.g. 2026-W46) to fill one in.
-#    Age: recompute from the BIRTHDATE secret (YYYY-MM-DD); only the number
-#    is committed. Skipped without it.
+#    Projects: copy the repositories pinned on GitHub, with their stars.
 # 2. Images: pull the current Bluesky avatar and regenerate the avatar,
 #    favicons and Open Graph cards (the Now card shows the new statuses).
 # 3. Commit whatever changed; the push triggers the Cloudflare Pages build.
@@ -37,7 +36,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-      HAS_BIRTHDATE: ${{ secrets.BIRTHDATE != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -53,7 +51,7 @@ jobs:
 
       - name: Generate last week's Now statuses
         if: env.OPENROUTER_API_KEY != ''
-        # A failed model call shouldn't stop the age and image updates below;
+        # A failed model call shouldn't stop the project and image updates below;
         # the job still shows as failed via the final check.
         id: now
         continue-on-error: true
@@ -63,11 +61,13 @@ jobs:
           WEEK: ${{ inputs.week }}
           FORCE: ${{ inputs.force && 'yes' || '' }}
 
-      - name: Update age
-        if: env.HAS_BIRTHDATE == 'true'
-        run: node scripts/update-age.mjs
+      - name: Update pinned projects
+        # If GitHub doesn't answer, last week's pins stay.
+        id: pins
+        continue-on-error: true
+        run: node scripts/update-pins.mjs
         env:
-          BIRTHDATE: ${{ secrets.BIRTHDATE }}
+          GITHUB_TOKEN: ${{ github.token }}
 
       - name: Refresh avatar, favicons and OG cards
         # The Now card (also used by /now and /weeks) shows the newest week's items.
@@ -80,7 +80,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/now.json data/site.json public scripts/og/avatar-source.png
+          git add data/now.json data/pins.json public scripts/og/avatar-source.png
           if git diff --cached --quiet; then
             echo "No change."
           else
@@ -91,5 +91,11 @@ jobs:
       - name: Report Now failure
         if: steps.now.outcome == 'failure'
         run: |
-          echo "::error::Now statuses were not generated this week (see the step above). Age and images were still updated."
+          echo "::error::Now statuses were not generated this week (see the step above). Projects and images were still updated."
+          exit 1
+
+      - name: Report pins failure
+        if: always() && steps.pins.outcome == 'failure'
+        run: |
+          echo "::error::Pinned projects were not updated this week (see the step above). The site keeps last week's."
           exit 1
