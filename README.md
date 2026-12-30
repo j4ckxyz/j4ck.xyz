@@ -1,17 +1,25 @@
 # j4ck.xyz
 
-My personal site. Static HTML styled with Tailwind, built with Vite. No JS framework.
+My personal site. Static HTML and plain CSS, built with Vite. No frameworks.
 
-- `index.html`: the whole site on one page, with `#projects` and `#now` sections
+- `index.html`: the whole site on one page: hello, `#projects`, `#about`, `#now` and `#notes`
 - `projects.html`, `now.html`: share-card pages. Link previews read their Open Graph tags; visitors are sent on to `/#projects` and `/#now`
-- `weeks.html`: `/weeks`, every past Now update grouped by year and ISO week number (each week linkable, e.g. `/weeks#2026-w44`)
+- `weeks.html`: `/weeks`, every past week grouped by year and ISO week number (each week linkable, e.g. `/weeks#2026-w44`)
 - `404.html`: not-found page
-- `scripts/render.mjs`: build-time partials (head/meta, nav, project cards, Now) filled in by `vite.config.js`
-- `styles/main.css`: palette tokens for light and dark, plus components
-- `data/projects.json`: the four project cards (home, /projects, OG card); everything else lives on GitHub
-- `data/site.json`: facts the weekly job keeps current (age)
-- `public/fonts/`: self-hosted Caprasimo and Figtree (OFL); `public/icons/`: single-colour Surf and blog marks for the link pills (used as CSS masks; Bluesky and GitHub are inline Simple Icons SVGs, CC0)
-- `data/now.json`: Now updates, newest first
+- `scripts/render.mjs`: build-time partials (head/meta, header, avatar, projects, weeks) filled in by `vite.config.js`
+- `scripts/home.mjs`: the words that unfold and the guitar strings
+- `scripts/latest-note.mjs`: shows the two newest posts from notes.j4ck.xyz, fetched in the browser
+- `styles/main.css`: colours for light and dark, then everything else
+- `data/pins.json`: the projects shown, copied weekly from the repositories pinned on GitHub
+- `data/projects.json`: my own words and picture for each project
+- `data/now.json`: weekly updates, newest first
+- `public/fonts/`: self-hosted Geist (OFL)
+
+## Changing the projects
+
+Pin or unpin repositories on GitHub. The site follows at the next weekly update, in the same order, or straight away if you run the workflow from the Actions tab.
+
+A newly pinned repository shows its GitHub description and no picture. To give it both, add an entry to `data/projects.json` under the repository's exact name, with images in `public/img/`. The star count appears from 10 stars.
 
 ## Weekly update
 
@@ -21,8 +29,10 @@ My personal site. Static HTML styled with Tailwind, built with Vite. No JS frame
    - Preview the input: `node scripts/update-now.mjs --dry-run` (add `--week 2026-W45` for a specific week)
    - Fill in or redo weeks: `--week 2026-W46`, `--from 2026-W01 --to 2026-W10`, `--force`; try them out without publishing with `--out /tmp/trial.json`
    - Run by hand from the Actions tab with an optional `week` input
-2. **Age** (`scripts/update-age.mjs`): recomputes the age from the `BIRTHDATE` repository secret (`YYYY-MM-DD`) and writes only the number to `data/site.json`. Skipped without the secret.
-3. **Images** (`scripts/update-assets.mjs`): downloads the current Bluesky profile picture and regenerates `public/avatar.png`, the favicon set and the Open Graph cards in `public/og/` (home, projects, now; the now card is shared by `/now` and `/weeks` and shows the newest week's items). Cards are rendered with satori + resvg using the vendored fonts in `scripts/og/fonts/` and the palette from `styles/main.css`. `--local` reuses the last downloaded avatar.
+2. **Projects** (`scripts/update-pins.mjs`): copies the pinned repositories and their stars from GitHub to `data/pins.json`. If GitHub doesn't answer, last week's stay.
+3. **Images** (`scripts/update-assets.mjs`): downloads the current Bluesky profile picture and regenerates `public/avatar.png`, the favicon set and the Open Graph cards in `public/og/` (home, projects, now; the now card is shared by `/now` and `/weeks` and shows the newest week). Cards are rendered with satori + resvg using the vendored fonts in `scripts/og/fonts/` and the palette from `styles/main.css`. `--local` reuses the last downloaded avatar.
+
+The avatar's blink is drawn over the eyes of the current picture, so a new Bluesky avatar appears without it until `BLINKS` and the eye positions in `styles/main.css` are updated.
 
 Image URLs in the HTML carry a content hash (`?v=…`), so a new avatar or card replaces the cached one.
 
@@ -30,14 +40,14 @@ Image URLs in the HTML carry a content hash (`?v=…`), so a new avatar or card 
 
 ```bash
 npm install
-npm run dev     # local server (the log page is at /now.html in dev)
+npm run dev     # local server
 npm run build   # outputs to dist/
-npm test        # week cutoff, sources, model output checks and data/now.json sanity
+npm test        # weekly job, page templates, notes, strings and data checks
 ```
 
 ## Deployment
 
-Cloudflare Pages: build command `npm run build`, output directory `dist`, Node 22 (pinned in `.nvmrc`; the image tooling needs Node 20.9+).
+Cloudflare Pages: build command `npm run build`, output directory `dist`, Node 22 (pinned in `.nvmrc`; Vite needs Node 22.12+).
 `public/_redirects` sends the old `/photos`, `/blogs` and `/repos` routes to Grain, the blog and GitHub.
 
 ## License

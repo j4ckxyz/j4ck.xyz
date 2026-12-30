@@ -1,77 +1,84 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!--meta:home-->
   </head>
-  <body class="home bg-paper text-ink">
-    <div class="relative min-h-screen overflow-clip">
-      <!-- Decorative circles -->
-      <div aria-hidden="true" class="eclipse pointer-events-none absolute -right-[130px] -top-[150px] h-[300px] w-[300px] rounded-full bg-red md:-right-[160px] md:-top-[200px] md:h-[460px] md:w-[460px]">
-        <div class="eclipse-moon"></div>
+  <body>
+    <!--nav:home-->
+
+    <main>
+      <!-- A .w button unfolds the .more it names in aria-controls (scripts/home.mjs). -->
+      <section class="wrap page-head" aria-label="Hello">
+        <h1 class="hero"><span id="hello">Hi,</span><script>(function (h) { document.getElementById('hello').textContent = h < 5 ? 'Still up?' : h < 12 ? 'Morning,' : h < 18 ? 'Afternoon,' : 'Evening,' })(new Date().getHours())</script> I'm <!--avatar-->Jack. I make apps for <span class="nb"><button type="button" class="w" aria-expanded="false" aria-controls="more-web"><img class="th" src="%v:/img/thumb-twitter.webp%" alt="" width="320" height="202" />the open web</button>,</span> <span class="more" id="more-web" hidden>where your name and your posts belong to you, </span>for <button type="button" class="w" aria-expanded="false" aria-controls="more-music"><span class="th vinyl" aria-hidden="true"></span>music</button> <span class="more" id="more-music" hidden>you own instead of rent, </span>and for <span class="nb"><button type="button" class="w" aria-expanded="false" aria-controls="more-fun"><img class="th" src="%v:/img/thumb-lantern.webp%" alt="" width="320" height="226" />the fun of it</button>.</span><span class="more" id="more-fun" hidden> One of them is a robot that sits on my desk.</span></h1>
+        <div class="cta">
+          <a class="btn" href="#projects">See what I've made</a>
+          <a href="mailto:jack@j4ck.xyz">Email me</a>
+        </div>
+      </section>
+
+      <section class="strings" aria-label="Guitar strings" data-strings>
+        <svg viewBox="0 0 1000 150" preserveAspectRatio="none" aria-hidden="true">
+          <path stroke-width="4" d="M0 12 L1000 12" />
+          <path stroke-width="3.2" d="M0 37 L1000 37" />
+          <path stroke-width="2.5" d="M0 62 L1000 62" />
+          <path stroke-width="1.9" d="M0 87 L1000 87" />
+          <path stroke-width="1.4" d="M0 112 L1000 112" />
+          <path stroke-width="1" d="M0 137 L1000 137" />
+        </svg>
+      </section>
+      <div class="wrap strum mute">
+        <p>Go on, have a strum. It's an E major, so you can't go wrong.</p>
+        <button type="button" class="text-btn" data-sound>Turn the sound on</button>
       </div>
-      <div aria-hidden="true" class="decor-orb-soft pointer-events-none absolute -left-[110px] top-[46%] hidden h-[240px] w-[240px] rounded-full bg-coral-soft md:block"></div>
 
-      <!--nav:home-->
+      <section id="projects" class="wrap section">
+        <h2 class="big">What I've made</h2>
+        <div class="grid projects">
+<!--projects-->
+        </div>
+        <p class="big also">I've also put Bluesky inside <a href="https://github.com/j4ckxyz/mockingbird"><img class="th" src="%v:/img/thumb-twitter.webp%" alt="" width="320" height="202" loading="lazy" />Twitter apps from 2009</a>, taken the guitar out of <a href="https://github.com/j4ckxyz/guitar-remover"><img class="th" src="%v:/img/thumb-guitar-remover.webp%" alt="" width="320" height="256" loading="lazy" />any song you like</a> and run <a href="https://github.com/j4ckxyz/ltctl">my amp</a> from the command line.</p>
+        <p class="after strong"><a href="https://github.com/j4ckxyz?tab=repositories">See everything on GitHub</a></p>
+      </section>
 
-      <main class="relative mx-auto max-w-[1100px] px-[clamp(20px,5vw,72px)]">
-        <section class="grid gap-7 pb-16 pt-[clamp(56px,10vw,112px)]">
-          <img src="%v:/avatar.png%" alt="Jack's avatar" width="104" height="104" class="hero-avatar h-[104px] w-[104px] rounded-full object-cover shadow-[0_3px_10px_rgb(46_43_37/0.16)]" />
-          <h1 class="font-display -ml-[0.03em] max-w-[760px] text-[clamp(44px,7vw,84px)] leading-[1.04]">
-            <span class="block">Jack.</span>
-            <span class="block text-red">%AGE%, building on the open web.</span>
-          </h1>
-          <p class="max-w-[52ch] text-lg leading-[1.65] text-ink/80">I play with AI and the decentralised web. Off-screen: guitar, and a lot of music.</p>
-          <ul class="flex flex-wrap gap-x-2 gap-y-3">
-            <li><a href="https://bsky.app/profile/j4ck.xyz" class="pill"><svg class="pill-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.039.415-.056-.138.022-.276.04-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308.953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 8.741 0 0 1-.415-.056c.14.017.279.036.415.056 2.67.297 5.568-.628 6.383-3.364.246-.828.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8Z"/></svg><span>Bluesky</span><span class="pill-handle">@j4ck.xyz</span></a></li>
-            <li><a href="https://x.com/jglypt" class="pill"><svg class="pill-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.543 7.104c.015.211.015.423.015.636 0 6.507-4.954 14.01-14.01 14.01v-.003A13.94 13.94 0 0 1 0 19.539a9.88 9.88 0 0 0 7.287-2.041 4.93 4.93 0 0 1-4.6-3.42 4.916 4.916 0 0 0 2.223-.084A4.926 4.926 0 0 1 .96 9.167v-.062a4.887 4.887 0 0 0 2.235.616A4.928 4.928 0 0 1 1.67 3.148 13.98 13.98 0 0 0 11.82 8.292a4.929 4.929 0 0 1 8.39-4.49 9.868 9.868 0 0 0 3.128-1.196 4.941 4.941 0 0 1-2.165 2.724A9.828 9.828 0 0 0 24 4.555a10.019 10.019 0 0 1-2.457 2.549z"/></svg><span>Twitter</span><span class="pill-handle">@jglypt</span></a></li>
-            <li><a href="https://surf.social/feed/surf%2Fprofile%2F01jfjy6t4647v5r6v2fx203c2r" class="pill"><span class="pill-icon pill-mask" style="--icon: url('%v:/icons/surf-mark.png%')" aria-hidden="true"></span><span>Surf</span><span class="pill-handle">my feeds</span></a></li>
-            <li><a href="https://github.com/j4ckxyz" class="pill"><svg class="pill-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span><span class="pill-handle">j4ckxyz</span></a></li>
-            <li><a href="https://blog.j4ck.xyz" class="pill"><span class="pill-icon pill-mask" style="--icon: url('%v:/icons/blog-mark.png%')" aria-hidden="true"></span><span>Blog</span><span class="pill-handle">blog.j4ck.xyz</span></a></li>
+      <section id="about" class="wrap" aria-label="About me">
+        <div class="big about">
+          <p>Most of this starts because I want the thing to exist. I use <button type="button" class="w" aria-expanded="false" aria-controls="more-ai">AI</button> for nearly all of it, and I like finding out what it can't do.<span class="more" id="more-ai" hidden> I once tested Claude by getting it to port the original Angry Birds to my Mac.</span></p>
+          <p>Away from the keyboard I play <span class="nb"><button type="button" class="w" aria-expanded="false" aria-controls="more-guitar"><img class="th" src="%v:/img/thumb-guitar.webp%" alt="" width="320" height="215" loading="lazy" />guitar</button>,</span> <span class="more" id="more-guitar" hidden>mostly a knock-off Red Special that I've learnt to restring myself, </span>buy more <button type="button" class="w" aria-expanded="false" aria-controls="more-queen">Queen records</button> than I need <span class="more" id="more-queen" hidden>(A Day at the Races turned 50, so I bought it again in blue) </span>and take photos of whatever the <button type="button" class="w" aria-expanded="false" aria-controls="more-sky"><img class="th" src="%v:/img/thumb-sky.webp%" alt="" width="320" height="149" loading="lazy" />sky</button> over Jersey is doing.<span class="more" id="more-sky" hidden> Usually at sunset, usually freezing.</span></p>
+        </div>
+        <div class="pics">
+          <figure class="full" style="--r: 1.345"><img src="%v:/img/surfers.webp%" alt="Two surfers carrying boards out of the sea under a red sunset" width="1233" height="917" loading="lazy" /><figcaption>Time to go</figcaption></figure>
+          <figure style="--r: 1"><img src="%v:/img/moon.webp%" alt="An orange full moon in a black sky" width="540" height="540" loading="lazy" /><figcaption>The moon, orange for once</figcaption></figure>
+          <figure style="--r: 0.744"><img src="%v:/img/guitar.webp%" alt="A red electric guitar with chrome pickups, seen close up" width="640" height="861" loading="lazy" /><figcaption>Freshly restrung, still dusty</figcaption></figure>
+        </div>
+      </section>
+
+      <section id="latest" class="wrap grid section" aria-label="Lately">
+        <div id="now" class="week">
+          <h2 class="big">This week I've been</h2>
+          <ul class="lines">
+<!--now:lines-->
           </ul>
-        </section>
-
-        <aside class="latest-note" aria-label="From Notes">
-          <a class="latest-note-card" href="https://notes.j4ck.xyz/" data-latest-note
-            aria-labelledby="latest-note-label" aria-describedby="latest-note-copy">
-            <span class="latest-note-main">
-              <span class="latest-note-meta">
-                <span id="latest-note-label" class="latest-note-label">Latest on Notes</span>
-                <time data-note-date hidden></time>
-              </span>
-              <span id="latest-note-title" class="latest-note-title" data-note-title hidden></span>
-              <span id="latest-note-copy" class="latest-note-copy" data-note-copy>Read my latest posts on Notes.</span>
-              <span class="latest-note-action"><span data-note-action>Browse Notes</span> <span aria-hidden="true">↗</span></span>
-            </span>
-            <span class="latest-note-media" data-note-media hidden>
-              <img alt="" width="140" height="110" loading="lazy" decoding="async" referrerpolicy="no-referrer" hidden />
-              <span class="latest-note-media-badge" data-note-badge></span>
-            </span>
-          </a>
-        </aside>
-
-        <section id="projects" class="grid scroll-mt-6 gap-8 py-14">
-          <div class="flex flex-wrap items-baseline justify-between gap-4">
-            <h2 class="font-display text-4xl leading-tight">Projects</h2>
-            <a href="https://github.com/j4ckxyz" class="text-link inline-flex min-h-11 items-center text-[15px] font-semibold">More on GitHub →</a>
+          <p class="after"><a href="/weeks">Every week before this one</a></p>
+        </div>
+        <div id="notes" class="notes">
+          <h2 class="big">and saying</h2>
+          <div class="lines" data-notes>
+            <p>whatever's on my mind, over on my notes page.</p>
           </div>
-          <ul class="grid gap-5 sm:grid-cols-2">
-            <!--projects-->
-          </ul>
-        </section>
+          <p class="after"><a href="https://notes.j4ck.xyz">All my notes</a></p>
+        </div>
+      </section>
+    </main>
 
-        <section id="now" class="my-14 grid scroll-mt-6 items-start gap-x-16 gap-y-8 rounded-card bg-inverse p-8 text-on-inverse md:p-14 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <!--now:panel-->
-        </section>
+    <footer class="wrap">
+      <p class="big" style="max-width: 24em">If any of this sounds like your sort of thing, say hello. I'm on <a href="https://bsky.app/profile/j4ck.xyz">Bluesky</a> more than I should be.</p>
+      <p class="cta"><a class="btn" href="mailto:jack@j4ck.xyz">Email me</a></p>
+      <p class="foot"><span>© %YEAR% j4ck.xyz</span><a href="https://github.com/j4ckxyz">GitHub</a><a href="https://surf.social/feed/surf%2Fprofile%2F01jfjy6t4647v5r6v2fx203c2r">Surf</a><a href="https://blog.j4ck.xyz">Blog</a></p>
+    </footer>
 
-        <footer class="flex flex-wrap justify-between gap-4 pb-12 pt-8 text-sm text-ink/70">
-          <span>© %YEAR% Jack · j4ck.xyz</span>
-          <span>Say hello: <a href="mailto:jack@j4ck.xyz" class="underline underline-offset-4 hover:text-ink">jack@j4ck.xyz</a></span>
-        </footer>
-      </main>
-    </div>
-
+    <script type="module" src="/scripts/home.mjs"></script>
     <script type="module" src="/scripts/latest-note.mjs"></script>
   </body>
 </html>

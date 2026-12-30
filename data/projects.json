@@ -1,32 +1,19 @@
 {
-  "projects": [
-    {
-      "name": "tweets-2-bsky",
-      "url": "https://github.com/j4ckxyz/tweets-2-bsky",
-      "body": "Cross-post from X to Bluesky — threads, media and a web dashboard.",
-      "tag": "Bluesky · Docker",
-      "style": "ink"
-    },
-    {
-      "name": "recall",
-      "url": "https://github.com/j4ckxyz/recall",
-      "body": "One shared memory for all your AI assistants, so each one knows you. Self-hosted: a single small app on your own machine.",
-      "tag": "Rust · MCP",
-      "style": "red"
-    },
-    {
-      "name": "Aurelia",
-      "url": "https://github.com/j4ckxyz/Aurelia",
-      "body": "A fast, native music player for your own Jellyfin music library, on macOS, Windows and Linux.",
-      "tag": "Go · Music",
-      "style": "coral"
-    },
-    {
-      "name": "Meclipse",
-      "url": "https://github.com/j4ckxyz/meclipse",
-      "body": "A privacy-conscious solar eclipse checker for wherever you are.",
-      "tag": "TypeScript · Web",
-      "style": "surface"
-    }
-  ]
+  "tweets-2-bsky": {
+    "body": "Brings posts from X over to Bluesky, threads and media included. It's the most popular thing I've made.",
+    "image": { "light": "/img/tweets-2-bsky-light.webp", "dark": "/img/tweets-2-bsky-dark.webp", "width": 1888, "height": 1058, "alt": "The tweets-2-bsky dashboard, listing accounts and how quickly their posts arrive" }
+  },
+  "recall": {
+    "body": "One memory shared by all your AI assistants, kept on your own machine.",
+    "image": { "light": "/img/recall-light.webp", "dark": "/img/recall-dark.webp", "width": 900, "height": 900, "alt": "Recall's memory map, with topics as clusters of coloured dots" }
+  },
+  "Aurelia": {
+    "body": "The music player I wanted for my own library. It plays from Jellyfin on Mac, Windows and Linux.",
+    "image": { "light": "/img/aurelia-light.webp", "dark": "/img/aurelia-dark.webp", "width": 1720, "height": 1082, "alt": "Aurelia, a music player, with album art filling the window" }
+  },
+  "lantern": {
+    "name": "Lantern",
+    "body": "A small desk computer that boots straight into a chat with your own AI agent. Build one from a Raspberry Pi and a 3D-printed case.",
+    "image": { "light": "/img/lantern.webp", "width": 1237, "height": 773, "alt": "A small 3D-printed computer with a blue touchscreen" }
+  }
 }

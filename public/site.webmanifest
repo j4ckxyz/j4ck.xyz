@@ -1,11 +1,11 @@
 {
   "name": "j4ck.xyz",
   "short_name": "j4ck.xyz",
-  "description": "Jack. 17, building on the open web.",
+  "description": "I'm Jack. I make apps for the open web, for music and for the fun of it.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fcfbfa",
-  "theme_color": "#fcfbfa",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }

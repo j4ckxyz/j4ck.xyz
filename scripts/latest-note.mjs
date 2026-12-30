@@ -68,9 +68,9 @@ function parseBody(value, doc) {
   }
 }
 
-/** Convert public JSON Feed data to display-only text and vetted URLs. */
-export function latestNote(feed, doc) {
-  if (!Array.isArray(feed?.items)) return null
+/** The newest posts in a public JSON Feed, as display-only text and vetted URLs. */
+export function latestNotes(feed, doc, count) {
+  if (!Array.isArray(feed?.items)) return []
   const candidates = []
   for (const item of feed.items) {
     const url = postUrl(item?.url)
@@ -79,9 +79,12 @@ export function latestNote(feed, doc) {
     candidates.push({ item, url, date })
   }
   candidates.sort((a, b) => (Number.isFinite(b.date) ? b.date : -Infinity) - (Number.isFinite(a.date) ? a.date : -Infinity))
-  const top = candidates[0]
-  if (!top) return null
-  const { item, url, date } = top
+  return candidates.slice(0, count).map((candidate) => describe(candidate, doc))
+}
+
+export const latestNote = (feed, doc) => latestNotes(feed, doc, 1)[0] || null
+
+function describe({ item, url, date }, doc) {
   const body = parseBody(item.content_html, doc)
   const attachments = Array.isArray(item.attachments) ? item.attachments : []
   const mediaAttachment = (type) => attachments.find(a => typeof a?.mime_type === 'string' && a.mime_type.startsWith(type + '/'))
@@ -99,49 +102,34 @@ export function latestNote(feed, doc) {
     date: Number.isFinite(date) ? dateLabel.format(date) : ''}
 }
 
-export async function mountLatestNote(card, fetcher = fetch) {
-  if (!card) return
+function noteElement(note, doc) {
+  const make = (tag, props) => Object.assign(doc.createElement(tag), props)
+  const article = make('article', { className: 'note' })
+  if (note.image) {
+    const img = make('img', { alt: note.imageAlt, loading: 'lazy', decoding: 'async', referrerPolicy: 'no-referrer' })
+    img.addEventListener('error', () => img.remove(), { once: true })
+    img.src = note.image
+    article.append(img)
+  }
+  const link = make('a', { className: 'bare', href: note.url })
+  link.append(make('p', { textContent: note.title || note.copy || (note.media ? `${note.media} post` : 'Read the latest post') }))
+  if (note.date) link.append(make('time', { dateTime: note.datetime, textContent: note.date }))
+  article.append(link)
+  return article
+}
+
+export async function mountNotes(list, count = 2, fetcher = fetch) {
+  if (!list) return
   try {
     const res = await fetcher(NOTES + '/feed.json', {
       credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(4500)
     })
     if (!res.ok) return
-    const note = latestNote(await res.json(), card.ownerDocument)
-    if (!note) return
-
-    const title = card.querySelector('[data-note-title]')
-    const copy = card.querySelector('[data-note-copy]')
-    const date = card.querySelector('[data-note-date]')
-    const media = card.querySelector('[data-note-media]')
-    const img = media.querySelector('img')
-    const badge = media.querySelector('[data-note-badge]')
-    card.href = note.url
-    card.querySelector('[data-note-action]').textContent = 'Open post'
-    title.textContent = note.title
-    title.hidden = !note.title
-    copy.textContent = note.copy || (!note.title ? (note.media ? `${note.media} post` : 'Read the latest post') : '')
-    copy.hidden = !copy.textContent
-    if (note.title) card.setAttribute('aria-labelledby', 'latest-note-label latest-note-title')
-    if (copy.hidden) card.removeAttribute('aria-describedby')
-    else card.setAttribute('aria-describedby', 'latest-note-copy')
-    if (note.date) {
-      date.dateTime = note.datetime
-      date.textContent = note.date
-      date.hidden = false
-    }
-    if (note.media) {
-      badge.textContent = note.media === 'Video' ? '▶ Video' : note.media === 'Audio' ? '♪ Audio' : 'Photo'
-      media.hidden = false
-    }
-    if (note.image) {
-      img.alt = note.imageAlt
-      img.addEventListener('error', () => { img.hidden = true }, {once: true})
-      img.hidden = false
-      img.src = note.image
-    }
+    const notes = latestNotes(await res.json(), list.ownerDocument, count)
+    if (notes.length) list.replaceChildren(...notes.map((note) => noteElement(note, list.ownerDocument)))
   } catch {
-    // Keep the static link to Notes if the feed is slow, unavailable or invalid.
+    // Keep the line that's already there if the feed is slow, unavailable or invalid.
   }
 }
 
-if (typeof document !== 'undefined') void mountLatestNote(document.querySelector('[data-latest-note]'))
+if (typeof document !== 'undefined') void mountNotes(document.querySelector('[data-notes]'))
