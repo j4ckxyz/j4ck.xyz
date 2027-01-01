@@ -179,7 +179,7 @@ export function renderJack(page) {
       : `<div class="cloud">${CLOUD}${words}</div>`
   const data = page === 'home' ? ` data-thoughts="${esc(JSON.stringify(thoughts(home)))}" data-asleep="${esc(home.asleep)}"` : ''
   return `<div class="stage"${data}>
-      <div class="jack" aria-hidden="true"><img src="${versioned('/jack.svg')}" alt="" width="498" height="830" /><svg viewBox="0 0 498 830"><g class="eyes"><ellipse cx="120" cy="287.5" rx="10" ry="12.5" /><ellipse cx="171.5" cy="291" rx="10.5" ry="13" /></g></svg></div>
+      <div class="jack" aria-hidden="true"><img src="${versioned('/jack.svg')}" alt="" width="498" height="830" /><svg viewBox="0 0 498 830"><g class="eyes"><ellipse cx="120" cy="287.5" rx="10" ry="12.5" /><ellipse cx="171.5" cy="291" rx="10.5" ry="13" /></g></svg><span class="camera"></span></div>
       <div class="mind"><i></i><i></i>${bubble}</div>
       <div class="flash"></div>
     </div>`

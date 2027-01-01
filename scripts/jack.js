@@ -1,5 +1,5 @@
 // The character: he looks at the pointer, the headline's letters swell wherever
-// he's looking, he thinks about my week, and his camera is the light switch.
+// he's looking, and he thinks about my week.
 // Everything works without this file; he just stands still.
 const stage = document.querySelector('.stage')
 const jack = stage.querySelector('.jack')
@@ -14,9 +14,9 @@ const thoughts = JSON.parse(stage.dataset.thoughts || '[]')
 
 const THIN = 270 // letter weights, away from and under his gaze
 const BOLD = 820
-const READ = 46 // ms per letter
+const READ = 75 // ms per letter
 const THINK = 7000 // ms per thought
-const REREAD = 40_000 // quiet time before he reads it again
+const REST = 4000 // how long the pointer has to be still, or a read finished, before he reads on
 const SLEEP = 90_000 // quiet time before he nods off
 
 /* --- The headline, one letter at a time ------------------------------------ */
@@ -77,17 +77,18 @@ function measure() {
 /* --- Pointing at a word or a project --------------------------------------- */
 
 let picked = null // the repository being pointed at in the project row
+function light(el) {
+  const repo = el?.dataset.for
+  for (const other of document.querySelectorAll('[data-for]')) other.classList.toggle('on', !!repo && other.dataset.for === repo)
+  picked = repo && !hello.contains(el) ? repo : null
+  if (repo) stir()
+}
 for (const el of document.querySelectorAll('[data-for]')) {
-  const repo = el.dataset.for
-  const light = (on) => () => {
-    for (const other of document.querySelectorAll('[data-for]')) other.classList.toggle('on', on && other.dataset.for === repo)
-    picked = on && !hello.contains(el) ? repo : null
-    if (on) stir()
-  }
-  el.addEventListener('pointerenter', light(true))
-  el.addEventListener('focus', light(true))
-  el.addEventListener('pointerleave', light(false))
-  el.addEventListener('blur', light(false))
+  el.addEventListener('pointerenter', () => light(el))
+  el.addEventListener('pointerleave', () => light(null))
+  // Keyboard only: a clicked link keeps its focus, and he'd stare at it for good.
+  el.addEventListener('focus', () => el.matches(':focus-visible') && light(el))
+  el.addEventListener('blur', () => light(null))
 }
 
 /* --- What he's doing ------------------------------------------------------- */
@@ -95,9 +96,8 @@ for (const el of document.querySelectorAll('[data-for]')) {
 const now = () => performance.now()
 let pointer = null // where the pointer is, on the page
 let moved = 0 // when someone last did something
-let started = null // when he began reading
-let done = !hello // has he read it?
-let finished = 0
+let place = 0 // the letter he's up to, if he's reading
+let resume = 500 // when he can read on
 let thinking = false
 let glance = 0 // he looks at his thought until this time
 let next = 0 // when the next thought comes
@@ -120,10 +120,8 @@ function think(text, sleepy = false) {
 // Someone is here.
 function stir() {
   moved = now()
-  if (!done) {
-    done = true
-    finished = moved
-  }
+  place = 0
+  resume = moved + REST
   if (asleep) {
     asleep = false
     next = moved + THINK
@@ -140,8 +138,7 @@ function startThinking(t) {
 
 function mull(t) {
   if (!thinking) {
-    // The first thought comes once he's read the headline, or soon if someone's moving about.
-    if (done ? t > 2400 : t > 9000) startThinking(t)
+    if (t > 5000) startThinking(t)
     return
   }
   if (asleep || !thoughts.length) return
@@ -158,35 +155,34 @@ function mull(t) {
 }
 
 // Where he's looking, as a point on the page, or null for straight ahead.
-function gaze(t, box) {
+function gaze(t, box, passed) {
   if (asleep) return null
   const word = picked ? letters.filter((letter) => letter.repo === picked) : []
   if (word.length) return [word.reduce((sum, l) => sum + l.x, 0) / word.length, word.reduce((sum, l) => sum + l.y, 0) / word.length]
   if (t < glance && t - moved > 1200) return [box.left + scrollX + box.width * 0.1, box.top + scrollY - 60]
-  if (pointer) return pointer
-  if (!letters.length) return null
-  if (done && t - Math.max(moved, finished) > REREAD) {
-    done = false
-    started = null
-  }
-  if (done) return null
-  started ??= t + 500
-  const n = Math.floor((t - started) / READ)
-  if (n < 0) return null
-  if (letters[n]) return [letters[n].x, letters[n].y]
-  done = true
-  finished = t
+  if (pointer && t - moved < REST) return pointer
+  if (!letters.length) return pointer
+  // Nobody's moving, so he reads the headline, rests, and reads it again.
+  if (t < resume) return null
+  place += passed / READ
+  const letter = letters[Math.floor(place)]
+  if (letter) return [letter.x, letter.y]
+  place = 0
+  resume = t + REST
   return null
 }
 
 let see = null // his gaze, eased
 let look = [0, 0] // how far his eyes have moved, in drawing units
 let startle = 0
+let last = 0
 function step(t) {
   requestAnimationFrame(step)
+  const passed = Math.min(t - last, 100)
+  last = t
   mull(t)
   const box = jack.getBoundingClientRect()
-  const to = gaze(t, box)
+  const to = gaze(t, box, passed)
   if (to) see = see ? see.map((v, i) => v + (to[i] - v) * 0.16) : [...to]
 
   const dx = to ? see[0] - scrollX - box.left - box.width * 0.29 : 0
@@ -206,14 +202,12 @@ function step(t) {
   }
 }
 
-// His camera is the light switch, and the flash startles the letters.
-jack.addEventListener('click', () => {
-  if (!still) {
-    flash.getAnimations().forEach((animation) => animation.cancel())
-    flash.animate({ opacity: [1, 0] }, { duration: 500, easing: 'ease-out' })
-    startle = 1
-  }
-  window.toggleTheme()
+// Press his camera and the flash startles the letters.
+stage.querySelector('.camera').addEventListener('click', () => {
+  if (still) return
+  flash.getAnimations().forEach((animation) => animation.cancel())
+  flash.animate({ opacity: [1, 0] }, { duration: 500, easing: 'ease-out' })
+  startle = 1
 })
 
 if (still) {
@@ -221,6 +215,7 @@ if (still) {
 } else {
   addEventListener('pointermove', (e) => {
     pointer = [e.pageX, e.pageY]
+    if (picked && !e.target.closest?.('[data-for]')) light(null)
     stir()
   })
   document.documentElement.addEventListener('pointerleave', () => (pointer = null))

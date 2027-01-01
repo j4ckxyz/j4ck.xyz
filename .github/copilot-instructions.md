@@ -19,7 +19,8 @@ One quiet homepage that fits on a screen, plus `/weeks` and a 404. Colours, type
 ## Behaviour
 
 - One idea: the letters swell wherever he's looking. He follows the pointer, and looks at a project's words when you point at it.
-- Left alone he reads the sentence once, has each thought once, and nods off after 90 seconds. Nothing else moves by itself. Snow falls in December.
+- When the pointer rests for 4 seconds he reads the sentence, and keeps rereading it with pauses. He has each thought once, and nods off after 90 seconds. Nothing else moves by itself.
+- Only the theme button changes the theme. Pressing his camera just flashes. Snow falls in December.
 - Nothing moves under reduced motion. Everything but the theme button works without JavaScript. Visible focus.
 - The theme follows the system until the visitor picks the other one.
 

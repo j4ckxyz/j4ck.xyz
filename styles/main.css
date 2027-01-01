@@ -253,7 +253,12 @@ button:focus-visible {
   width: var(--jack);
   aspect-ratio: 498 / 830;
 }
-.jack {
+.camera {
+  position: absolute;
+  top: 1%;
+  left: 31%;
+  width: 41%;
+  height: 20%;
   cursor: pointer;
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;

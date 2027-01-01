@@ -82,7 +82,7 @@ How readable each one is against its background (4.5 is the minimum for normal t
 ## Movement
 
 - Things react to you: eyes follow the pointer, letters swell, the camera flashes.
-- By itself the page only does small things: a blink, one read of the sentence, a few thoughts, then it settles.
+- By itself the page only does small things: a blink, reading the sentence, a few thoughts. After 90 quiet seconds he falls asleep and it stops.
 - Colour changes take 0.2s, theme changes 0.35s. Things that pop in overshoot slightly: `cubic-bezier(0.3, 1.5, 0.5, 1)`.
 - All of it stops for people who've asked for reduced motion.
 
