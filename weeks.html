@@ -6,19 +6,17 @@
     <!--meta:weeks-->
   </head>
   <body>
-    <!--nav:weeks-->
+    <!--top-->
 
-    <main class="wrap">
-      <header class="page-head">
-        <h1 class="hero">Every week so far</h1>
-        <p>What I've been up to, summarised each week from my GitHub and Bluesky. Newest first.</p>
+    <main>
+      <header class="page">
+        <h1>{{weeks.heading}}</h1>
+        <p class="mute"><!--body:weeks--></p>
       </header>
 
 <!--now:weeks-->
     </main>
 
-    <footer class="wrap">
-      <p class="foot"><a href="/#now">Back to this week</a><span>Summaries written each week by DeepSeek V4.1 Flash</span></p>
-    </footer>
+    <footer class="foot">{{weeks.back}}<span>{{weeks.credit}}</span></footer>
   </body>
 </html>

@@ -1,53 +1,35 @@
-// Build-time HTML partials for the static pages. vite.config.js swaps these
-// placeholders before Vite processes each page:
+// Build-time HTML partials for the static pages. The words come from content/*.md
+// (scripts/content.mjs). vite.config.js swaps these placeholders before Vite
+// processes each page:
 //
 //   <!--meta:PAGE-->      title, description, Open Graph / Twitter tags, icons, fonts, CSS, theme script
-//   <!--nav:PAGE-->       top bar (marks the current page) + theme toggle wiring
-//   <!--avatar-->         the blinking avatar in the headline
-//   <!--projects-->       pinned GitHub repos (data/pins.json) with words and pictures from data/projects.json
-//   <!--now:lines-->      latest Now week as one running sentence (home page)
+//   <!--top-->            top bar: avatar, links and the theme button
+//   <!--top:home-->       the same without the avatar, which has stepped out of its circle
+//   <!--body:PAGE-->      the text of content/PAGE.md
+//   {{PAGE.field}}        one field of content/PAGE.md
+//   <!--projects-->       pinned GitHub repos (data/pins.json) with my words from content/projects/
+//   <!--jack:PAGE-->      the character and his thought bubble
 //   <!--now:weeks-->      every Now week grouped by year (/weeks)
-//   %YEAR%                current year
-//   %v:/path%             public file path with a content-hash ?v= for cache busting
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { CONTENT, loadContent, projectWords } from './content.mjs'
 import { isoWeek, mondayOf, weekId, weekRange } from './now/week.mjs'
 
 const root = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url))
 export const NOW_FILE = root('data/now.json')
-export const PROJECTS_FILE = root('data/projects.json')
 export const PINS_FILE = root('data/pins.json')
+export { CONTENT }
 export const SITE = 'https://j4ck.xyz'
 
-const HELLO = "I'm Jack. I make apps for the open web, for music and for the fun of it."
-
+// Title, description and heading of each page are in its content file.
 export const PAGES = {
-  home: { path: '/', title: 'j4ck.xyz', description: HELLO, og: 'home', ogAlt: HELLO },
-  projects: {
-    path: '/projects',
-    title: "What I've made · j4ck.xyz",
-    description: 'My open source apps for Bluesky, music and AI.',
-    og: 'projects',
-    ogAlt: "What I've made",
-  },
-  notfound: { path: '/404', title: 'Not found · j4ck.xyz', description: "This page doesn't exist.", og: 'home', ogAlt: HELLO },
-  now: {
-    path: '/now',
-    title: "This week I've been · j4ck.xyz",
-    description: "What I've been up to this week.",
-    og: 'now',
-    ogAlt: "What I've been up to this week",
-  },
-  weeks: {
-    path: '/weeks',
-    title: 'Every week so far · j4ck.xyz',
-    description: "What I've been up to, week by week.",
-    og: 'now',
-    ogAlt: "What I've been up to this week",
-  },
+  home: { path: '/', og: 'home' },
+  projects: { path: '/projects', og: 'projects' },
+  404: { path: '/404', og: 'home' },
+  now: { path: '/now', og: 'now' },
+  weeks: { path: '/weeks', og: 'now' },
 }
-
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
@@ -71,7 +53,7 @@ export function versioned(publicPath) {
 /* --- <head> --------------------------------------------------------------- */
 
 // --paper from styles/main.css as hex, for <meta name="theme-color">.
-const PAPER_HEX = { light: '#ffffff', dark: '#121213' }
+const PAPER_HEX = { light: '#ffffff', dark: '#26262a' }
 
 const THEME_SCRIPT = `<!-- Theme: follows the system (live) unless the visitor picks the other one.
          Picking the theme that matches the system again returns to auto. -->
@@ -120,7 +102,8 @@ const seasonScript = () => `<!-- December-only seasonal layer: evaluated at runt
     </script>`
 
 export function renderMeta(pageKey) {
-  const p = PAGES[pageKey]
+  const p = { ...PAGES[pageKey], ...loadContent(pageKey) }
+  const card = loadContent(p.og)
   const url = `${SITE}${p.path === '/' ? '' : p.path}`
   const image = `${SITE}${versioned(`/og/${p.og}.png`)}`
   return `<meta name="theme-color" content="${PAPER_HEX.light}" />
@@ -140,7 +123,7 @@ export function renderMeta(pageKey) {
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="${esc(p.ogAlt)}" />
+    <meta property="og:image:alt" content="${esc(p.og === 'home' ? card.description : card.heading)}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="${image}" />
 
@@ -158,72 +141,90 @@ export function renderMeta(pageKey) {
     <link rel="stylesheet" href="/styles/main.css" />`
 }
 
-/* --- Nav ------------------------------------------------------------------ */
-
-export function renderNav(pageKey) {
-  const base = pageKey === 'home' ? '' : '/'
-  return `<header class="wrap top">
-      <a class="bare" href="/" style="font-weight: 600">j4ck.xyz</a>
-      <nav aria-label="Main">
-        <a class="bare" href="${base}#projects">Projects</a>
-        <a class="bare" href="${base}#about">About</a>
-        <a class="bare" href="${base}#notes">Notes</a>
-        <a class="bare opt" href="https://blog.j4ck.xyz">Blog</a>
-        <button id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M10 1.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor" /></svg></button>
-      </nav>
-    </header>
-    <script>document.getElementById('theme-toggle').addEventListener('click', window.toggleTheme); window.syncThemeButton();</script>`
-}
-
-/* --- Avatar --------------------------------------------------------------- */
+/* --- Top bar -------------------------------------------------------------- */
 
 // The weekly job copies the avatar from Bluesky. The blink is drawn over the
 // eyes of this particular picture, so any other one is shown without it.
 const BLINKS = '48ca60447c0163baa59210d8e7795981650d089f9a49f856ef2f39580ee31819'
 
-export function renderAvatar() {
+const topLink = ({ href, text }) =>
+  // Phones have no room for every link, and the projects already lead to GitHub.
+  `<a${href.startsWith('https://github.com/') ? ' class="opt"' : ''} href="${esc(href)}">${esc(text)}</a>`
+
+export function renderTop(home = false) {
   const hash = createHash('sha256').update(readFileSync(root('public/avatar.png'))).digest('hex')
-  return `<span class="me"><img src="${versioned('/avatar.png')}" alt="" width="256" height="256" />${hash === BLINKS ? '<i></i><i></i>' : ''}</span>`
+  const avatar = `<a class="me" href="/" aria-label="j4ck.xyz home"><img src="${versioned('/avatar.png')}" alt="" width="256" height="256" />${hash === BLINKS ? '<i></i><i></i>' : ''}</a>`
+  return `<header class="top">${home ? '' : `\n      ${avatar}`}
+      <nav aria-label="Main">
+        ${loadContent('home').nav.map(topLink).join('\n        ')}
+        <button id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M10 1.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor" /></svg></button>
+      </nav>
+    </header>
+    <script>document.getElementById('theme-toggle').addEventListener('click', window.toggleTheme); window.syncThemeButton();</script>`
+}
+
+/* --- Jack ----------------------------------------------------------------- */
+
+// His eyes are drawn over public/jack.svg so they can move (scripts/jack.js).
+// The cloud's outline is drawn there too, to fit the thought inside it.
+// Without JavaScript he stands still with the first thought showing.
+export function renderJack(page) {
+  const home = loadContent('home')
+  const first = page === 'home' ? thoughts(home)[0] : loadContent(page).thought
+  const words = `<b>${esc(first)}</b>`
+  const bubble =
+    page === 'home'
+      ? `<a class="cloud" href="/weeks"><svg aria-hidden="true"><path /></svg>${words}<u>${esc(home.more)}</u></a>`
+      : `<div class="cloud"><svg aria-hidden="true"><path /></svg>${words}</div>`
+  const data = page === 'home' ? ` data-thoughts="${esc(JSON.stringify(thoughts(home)))}" data-asleep="${esc(home.asleep)}"` : ''
+  return `<div class="stage"${data}>
+      <div class="jack" aria-hidden="true"><img src="${versioned('/jack.svg')}" alt="" width="498" height="830" /><svg viewBox="0 0 498 830"><g class="eyes"><ellipse cx="120" cy="287.5" rx="10" ry="12.5" /><ellipse cx="171.5" cy="291" rx="10.5" ry="13" /></g></svg></div>
+      <div class="mind"><i></i><i></i>${bubble}</div>
+      <div class="flash"></div>
+    </div>`
+}
+
+// What he's thinking: anything I've written in content/home.md, then the newest week.
+export function thoughts(home = loadContent('home'), week = loadNow()[0] || NOW_FALLBACK) {
+  return [...(home.thoughts || []), ...week.items.map((item) => item.text)].map((text) => `${text.replace(/[.…]+$/, '')}${/[?!]$/.test(text) ? '' : '…'}`)
+}
+
+/* --- Text ----------------------------------------------------------------- */
+
+// [the open web](#tweets-2-bsky) in the headline stands for that project. If it
+// isn't pinned any more, the words link to all my repositories instead.
+const ALL = 'https://github.com/j4ckxyz?tab=repositories'
+export function renderBody(body, pins = loadPins(), cls = '') {
+  return body
+    .map(({ text, href }) => {
+      if (!href) return esc(text)
+      if (!href.startsWith('#')) return `<a${cls} href="${esc(href)}">${esc(text)}</a>`
+      const pin = pins.find((p) => `#${p.repo}` === href)
+      return `<a href="${esc(pin ? pin.url : ALL)}"${pin ? ` data-for="${esc(pin.repo)}"` : ''}>${esc(text)}</a>`
+    })
+    .join('')
 }
 
 /* --- Projects ------------------------------------------------------------- */
 
-// The projects shown are whatever is pinned on GitHub, in that order
-// (scripts/update-pins.mjs). data/projects.json adds my own words and a
-// picture; a pin without an entry there falls back to its GitHub description.
-export function loadProjects(pins = readJson(PINS_FILE, { pins: [] }).pins, extras = readJson(PROJECTS_FILE, {})) {
-  return pins.map((pin) => {
-    const extra = extras[pin.repo] || {}
-    return { name: extra.name || pin.repo, url: pin.url, body: extra.body || pin.description || '', image: extra.image || null, stars: pin.stars || 0 }
-  })
+const loadPins = () => readJson(PINS_FILE, { pins: [] }).pins
+
+// The projects shown are whatever is pinned on GitHub (scripts/update-pins.mjs),
+// in the order the headline mentions them and then the pins' order.
+// content/projects/REPO.md adds my own words; a pin without one shows its
+// GitHub description.
+export function loadProjects(pins = loadPins(), words = projectWords(), headline = loadContent('home').body) {
+  const order = headline.filter((part) => part.href?.startsWith('#')).map((part) => part.href.slice(1))
+  const place = (repo) => (order.includes(repo) ? order.indexOf(repo) : order.length)
+  return pins
+    .map(({ repo, url, description }) => ({ repo, url, name: words[repo]?.name || repo, body: words[repo]?.body || description || '' }))
+    .sort((a, b) => place(a.repo) - place(b.repo))
 }
 
-// First one leads, then a narrow and a wide side by side, then words on the left.
-const SLOTS = ['lead', 'narrow', 'wide', 'left', 'narrow', 'wide']
-const slot = (i, count) => (SLOTS[i] === 'narrow' && i === count - 1 ? 'lead' : SLOTS[i] || 'lead')
-
-function renderPicture(image) {
-  if (!image) return ''
-  const img = (src, cls) =>
-    `<img class="shot${cls}" src="${versioned(src)}" alt="${esc(image.alt)}" width="${image.width}" height="${image.height}" loading="lazy" />`
-  // Lazy pictures inside the hidden theme are never downloaded.
-  const pictures = image.dark ? img(image.light, ' only-light') + img(image.dark, ' only-dark') : img(image.light, '')
-  return `<div class="pic">${pictures}</div>`
-}
-
-export function renderProjects(projects) {
-  return projects
-    .map(
-      (p, i) => `          <article class="project project-${slot(i, projects.length)}">
-            ${renderPicture(p.image)}
-            <div class="words">
-              <h3><a href="${esc(p.url)}">${esc(p.name)}</a></h3>
-              <p>${esc(p.body)}</p>${p.stars >= 10 ? `\n              <p class="stars small mute">${p.stars} stars on GitHub</p>` : ''}
-            </div>
-          </article>`,
-    )
+export const renderProjects = (projects) =>
+  projects
+    .map((p) => `        <li><a href="${esc(p.url)}" data-for="${esc(p.repo)}"><b>${esc(p.name)}</b><span>${esc(p.body)}</span></a></li>`)
     .join('\n')
-}
 
 /* --- Now ------------------------------------------------------------------ */
 
@@ -247,8 +248,7 @@ export const loadNow = () => {
 // Week maths live in ./now/week.mjs (ISO weeks, Monday to Sunday, Europe/London).
 export { isoWeek, weekId, weekRange }
 
-// "This week I've been" + the week's first few lines, joined into one sentence.
-export const HOME_LINES = 4
+// "This week I've been" + lines joined into one sentence, for the share card.
 export function sentence(items) {
   return items.map((item, i) => {
     const text = item.text.replace(/[.!?]$/, '')
@@ -260,12 +260,10 @@ export function sentence(items) {
 const renderLines = (items) =>
   items.map(({ text, url }) => `            <li>${url ? `<a href="${esc(url)}">${esc(text)}</a>` : esc(text)}</li>`).join('\n')
 
-export const renderNowLines = (entries) => renderLines(sentence((entries[0] || NOW_FALLBACK).items.slice(0, HOME_LINES)))
-
 // /weeks: every entry, grouped by year, labelled by ISO week number.
 // Each week has an id (e.g. #2026-w44) so a single week can be linked.
 export function renderWeeks(entries) {
-  if (entries.length === 0) return `      <p>No weeks yet. The first one will appear here soon.</p>`
+  if (entries.length === 0) return `      <p>${esc(loadContent('weeks').empty)}</p>`
   const years = new Map()
   for (const entry of entries) {
     const { year } = isoWeek(entry.week)
@@ -275,12 +273,12 @@ export function renderWeeks(entries) {
   return [...years.entries()]
     .map(
       ([year, list]) => `      <section class="year" aria-labelledby="y${year}">
-        <h2 id="y${year}" class="big">${year}</h2>
+        <h2 id="y${year}">${year}</h2>
 ${list
   .map(
-    (entry) => `        <article id="${weekId(entry.week)}" class="grid">
+    (entry) => `        <article id="${weekId(entry.week)}">
           <h3>Week ${isoWeek(entry.week).week}<span class="mute">${esc(weekRange(entry.week))}</span></h3>
-          <ul class="lines">
+          <ul>
 ${renderLines(entry.items)}
           </ul>
         </article>`,
@@ -294,14 +292,16 @@ ${renderLines(entry.items)}
 /* --- Everything ----------------------------------------------------------- */
 
 export function renderPage(html) {
-  const now = loadNow()
   return html
     .replace(/<!--meta:(\w+)-->/, (_, key) => renderMeta(key))
-    .replace(/<!--nav:(\w+)-->/, (_, key) => renderNav(key))
-    .replace('<!--avatar-->', renderAvatar)
+    .replace('<!--top-->', () => renderTop())
+    .replace('<!--top:home-->', () => renderTop(true))
+    .replace(/<!--body:(\w+)-->/g, (_, key) => renderBody(loadContent(key).body, undefined, key === 'home' ? '' : ' class="under"'))
+    .replace(/<!--jack:(\w+)-->/, (_, key) => renderJack(key))
     .replace('<!--projects-->', () => renderProjects(loadProjects()))
-    .replace('<!--now:lines-->', () => renderNowLines(now))
-    .replace('<!--now:weeks-->', () => renderWeeks(now))
-    .replaceAll('%YEAR%', String(new Date().getFullYear()))
-    .replace(/%v:([^%]+)%/g, (_, path) => versioned(path))
+    .replace('<!--now:weeks-->', () => renderWeeks(loadNow()))
+    .replace(/\{\{(\w+)\.(\w+)\}\}/g, (_, key, field) => {
+      const value = loadContent(key)[field]
+      return value.href ? `<a href="${esc(value.href)}">${esc(value.text)}</a>` : esc(value)
+    })
 }

@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Share-card page. Link previews read the tags below (they don't run
-         JavaScript); people are sent straight to the section on the home page. -->
+         JavaScript); people are sent straight to the real page. -->
     <script>location.replace('/#projects')</script>
     <!--meta:projects-->
     <meta name="robots" content="noindex" />
   </head>
   <body>
-    <main class="wrap page-head">
-      <p><a href="/#projects">What I've made</a></p>
+    <main class="page">
+      <p><a class="under" href="/#projects">{{projects.heading}}</a></p>
     </main>
   </body>
 </html>

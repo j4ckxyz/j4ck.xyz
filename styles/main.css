@@ -7,9 +7,9 @@
   src: url('/fonts/geist-latin.woff2') format('woff2');
 }
 
-/* Palette: neutral, with one red. --red is for text-size details, --btn-a and
-   --btn-b are the button's gradient, which stays the same in both themes so
-   white text on it always has enough contrast.
+/* Palette: neutral, with one red for links in the headline and whatever is
+   being pointed at. Dark is a charcoal rather than black, so the character's
+   black outline still shows. THEME.md describes the whole look.
    scripts/update-assets.mjs reads the :root colours for the share cards. */
 * {
   box-sizing: border-box;
@@ -19,38 +19,43 @@
   --paper: #ffffff;
   --ink: #101011;
   --mute: #66666a;
-  --line: #dededf;
-  --rule: #b9b9bd;
+  --faint: #86868c;
+  --line: #e2e2e5;
   --red: #d02a17;
-  --btn-a: #d8301c;
-  --btn-b: #b51f10;
-  --gutter: clamp(20px, 4.4vw, 72px);
+  --drawn: #000000; /* the character's outline */
+  --jack: min(28vw, 39.5vh); /* his width; he's 1.667 times as tall */
+  --gutter: clamp(24px, 4.6vw, 88px);
   --font: Geist, Helvetica, Arial, sans-serif;
 }
 :root.dark {
   color-scheme: dark;
-  --paper: #121213;
+  --paper: #26262a;
   --ink: #f3f3f2;
-  --mute: #a2a2a6;
-  --line: #333336;
-  --rule: #5c5c61;
-  --red: #f2543f;
+  --mute: #a8a8ad;
+  --faint: #85858b;
+  --line: #3f3f45;
+  --red: #ff6a54;
 }
 
 html {
   background: var(--paper);
   overscroll-behavior-y: none;
-  scrollbar-color: var(--rule) var(--paper);
+  scrollbar-color: var(--faint) var(--paper);
   -webkit-text-size-adjust: 100%;
 }
+/* Each page is a column as tall as the window: top bar, then content. */
 body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   min-height: 100svh;
   margin: 0;
-  overflow-x: clip;
+  padding: clamp(22px, 3.1vw, 52px) var(--gutter) clamp(28px, 3.4vw, 56px);
   background: var(--paper);
   color: var(--ink);
-  font: 18px/1.5 var(--font);
+  font: 17px/1.45 var(--font);
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.35s, color 0.35s;
 }
@@ -58,132 +63,68 @@ h1,
 h2,
 h3,
 p,
-ul,
-figure {
+ul {
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 h1,
 h2,
 h3 {
   font-weight: 500;
 }
-ul {
-  padding: 0;
-  list-style: none;
-}
-img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
+a,
 button {
-  font: inherit;
-  letter-spacing: inherit;
   color: inherit;
-  touch-action: manipulation;
+  text-decoration: none;
+  transition: color 0.2s;
 }
-a {
-  color: inherit;
-  text-decoration-color: var(--red);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.2em;
-}
-a:hover {
+a:hover,
+button:hover {
   color: var(--red);
 }
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
   border-radius: 4px;
 }
 ::selection {
   background: var(--red);
   color: #fff;
 }
-[hidden],
-.only-dark,
-.dark .only-light {
-  display: none !important;
-}
-.dark .only-dark {
-  display: block !important;
-}
-
-/* --- Layout and type ------------------------------------------------------ */
-
-.wrap {
-  max-width: 1600px;
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 32px;
-}
-.section {
-  padding-block: clamp(84px, 9.4vw, 156px);
-}
-.hero {
-  font-size: clamp(34px, 5vw, 82px);
-  line-height: 1.2;
-  letter-spacing: -0.042em;
-  text-wrap: pretty;
-}
-.big {
-  font-size: clamp(27px, 3.62vw, 58px);
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.035em;
-  text-wrap: pretty;
-}
-.big a {
-  text-decoration-thickness: 0.055em;
-  text-underline-offset: 0.16em;
-}
-.bare {
-  text-decoration: none;
-}
 .mute {
   color: var(--mute);
 }
-.small {
-  font-size: 16px;
-}
-.strong {
-  font-weight: 500;
-}
-.nb {
-  white-space: nowrap;
+.under {
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
 }
 
-/* --- Header and footer ---------------------------------------------------- */
+/* --- Top bar -------------------------------------------------------------- */
 
-.top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  padding-block: 16px;
-  line-height: 44px;
-}
+.top,
 .top nav {
   display: flex;
   align-items: center;
-  gap: 28px;
-  font-weight: 500;
 }
-.top [aria-current] {
-  text-decoration: underline;
-  text-decoration-color: var(--red);
+.top {
+  justify-content: space-between;
+  gap: 12px;
+  line-height: 44px;
+}
+.top nav {
+  gap: 24px;
+  margin-left: auto;
 }
 #theme-toggle {
   display: none;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-right: -12px;
+  margin-inline: -13px;
   padding: 0;
   border: 0;
   background: none;
@@ -192,153 +133,19 @@ button:focus-visible {
 .js #theme-toggle {
   display: grid;
 }
-.foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
-  padding-block: clamp(64px, 6.4vw, 104px) 40px;
-  color: var(--mute);
-  font-size: 16px;
-}
-.foot > :first-child {
-  margin-right: auto;
-}
 
-/* --- Buttons -------------------------------------------------------------- */
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  min-height: 54px;
-  padding-inline: 26px;
-  border-radius: 7px;
-  background: url('/img/grain.webp') 0 0 / 180px, linear-gradient(100deg, var(--btn-a), var(--btn-b));
-  background-blend-mode: soft-light, normal;
-  color: #fff;
-  font-size: 19px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  transition: background-position 0.5s ease-out;
-}
-.btn:hover {
-  background-position: 60px 24px, 0 0;
-  color: #fff;
-}
-.btn:active {
-  transform: translateY(1px);
-}
-.cta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 30px;
-  padding-top: clamp(30px, 3.2vw, 52px);
-}
-.cta a:not(.btn) {
-  font-size: 19px;
-  font-weight: 500;
-  line-height: 44px;
-}
-.text-btn {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font-weight: 500;
-  text-decoration: underline;
-  text-decoration-color: var(--red);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-.text-btn:hover {
-  color: var(--red);
-}
-
-/* --- Words that unfold (scripts/home.mjs) --------------------------------- */
-
-.w {
-  display: inline;
-  padding: 0 0 0.03em;
-  border: 0;
-  background: none;
-  font-weight: inherit;
-  white-space: nowrap;
-}
-.js .w {
-  background: url('/img/grain.webp') 0 100% / 0 0.09em no-repeat,
-    linear-gradient(var(--red), var(--red)) 0 100% / 0 0.09em no-repeat,
-    linear-gradient(var(--rule), var(--rule)) 0 100% / 100% 0.05em no-repeat;
-  background-blend-mode: soft-light, normal, normal;
-  cursor: pointer;
-  transition: background-size 0.35s ease-out;
-}
-.js .w:hover,
-.js .w:focus-visible {
-  background-size: 100% 0.09em, 100% 0.09em, 100% 0.05em;
-}
-.js .w[aria-expanded='true'] {
-  background-size: 0 0, 0 0, 100% 0;
-}
-.more {
-  color: var(--mute);
-  animation: say 0.6s ease-out;
-}
-@keyframes say {
-  from {
-    opacity: 0;
-  }
-}
-.th {
-  display: inline-block;
-  width: 1.22em;
-  height: 0.88em;
-  margin-right: 0.17em;
-  border-radius: 0.16em;
-  object-fit: cover;
-  vertical-align: -0.12em;
-  transition: width 0.4s cubic-bezier(0.3, 0, 0.1, 1), transform 0.3s;
-}
-.w:hover .th {
-  transform: rotate(-3deg) scale(1.08);
-}
-.w[aria-expanded='true'] .th:not(.vinyl) {
-  width: 2.3em;
-}
-.vinyl {
-  width: 0.92em;
-  height: 0.92em;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--paper) 0 5%, var(--red) 6% 33%, transparent 34%),
-    conic-gradient(from 20deg, transparent 0 8%, rgb(255 255 255 / 0.5) 13%, transparent 19% 58%, rgb(255 255 255 / 0.4) 63%, transparent 69%),
-    repeating-radial-gradient(circle, #111 0 1.6px, #2c2c2e 2.2px 3px);
-}
-.w:hover .vinyl {
-  transform: none;
-}
-.w:hover .vinyl,
-.w[aria-expanded='true'] .vinyl {
-  animation: spin 1.8s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
-/* The avatar blinks once on load, and twice on hover. */
+/* The avatar blinks every few seconds. */
 .me {
   position: relative;
-  display: inline-block;
-  width: 0.96em;
-  height: 0.96em;
-  margin-right: 0.12em;
-  vertical-align: -0.16em;
+  display: block;
+  flex: none;
+  width: 48px;
+  height: 48px;
 }
 .me img {
+  display: block;
   width: 100%;
+  height: auto;
   border-radius: 50%;
 }
 .me i {
@@ -350,292 +157,364 @@ button:focus-visible {
   transform: translate(-50%, -50%);
   background: linear-gradient(#fff 36%, #000 36% 64%, #fff 64%);
   opacity: 0;
-  animation: blink 0.28s steps(1) 1.6s;
+  animation: blink 7s steps(1) 2s infinite;
 }
 .me i + i {
   top: 46.1%;
   left: 42.9%;
 }
-.me:hover i {
-  animation: blink-twice 0.28s steps(1) 2;
-}
 @keyframes blink {
-  0%,
-  99% {
+  0% {
     opacity: 1;
   }
-}
-@keyframes blink-twice {
-  0%,
-  60% {
-    opacity: 1;
-  }
-  61% {
+  2.6% {
     opacity: 0;
   }
 }
 
-/* --- Guitar strings (scripts/home.mjs) ------------------------------------ */
+/* --- Home ----------------------------------------------------------------- */
 
-.strings {
-  padding-block: 8px;
-}
-.strings svg {
-  display: block;
-  width: 100%;
-  height: 150px;
-  overflow: visible;
-}
-.js .strings svg {
-  cursor: crosshair;
-}
-.strings path {
-  fill: none;
-  stroke: var(--red);
-  vector-effect: non-scaling-stroke;
-}
-.strum {
-  display: none;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 4px 28px;
-}
-.js .strum {
+.home {
   display: flex;
-}
-
-/* --- Projects (scripts/render.mjs) ---------------------------------------- */
-
-.projects {
-  row-gap: clamp(72px, 7.4vw, 124px);
-  align-items: end;
-  padding-top: clamp(22px, 2.9vw, 46px);
-}
-.project {
-  position: relative;
-  display: flex;
+  flex: 1;
   flex-direction: column;
+}
+/* scripts/jack.js splits this into letters that change weight but keep the width
+   they have here, so the sentence doesn't move when it takes over. */
+.hello {
+  width: 64vw;
+  margin-block: auto;
+  padding-block: 44px;
+  font-size: clamp(38px, 5.2vw, 96px);
+  font-weight: 480;
+  line-height: 1.07;
+  letter-spacing: -0.018em;
+  font-kerning: none;
+  text-wrap: balance;
+}
+.hello a,
+.projects .on b {
+  color: var(--red);
+}
+/* Once it's split, lines can only break at the gaps between words. */
+.split {
+  white-space: nowrap;
+}
+.split .gap {
+  white-space: normal;
+}
+.hello i {
+  display: inline-block;
+  font-style: normal;
+  text-align: center;
+}
+.whole {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  user-select: none;
+}
+.projects {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
+  width: 60vw;
 }
-.project .shot {
-  width: 100%;
-  border: 1px solid var(--line);
-  border-radius: 7px;
+.projects a {
+  display: block;
 }
-.project h3 {
-  padding-bottom: 6px;
-  font-size: 27px;
-  line-height: 1.2;
-  letter-spacing: -0.028em;
+.projects b {
+  display: block;
+  font-weight: 500;
+  transition: color 0.2s;
 }
-.project h3 a {
-  text-decoration-color: transparent;
+.projects span {
+  display: block;
+  color: var(--mute);
+  text-wrap: balance;
 }
-/* The whole project is the link's hit area, picture included. */
-.project h3 a::after {
-  content: '';
+
+/* --- Jack ----------------------------------------------------------------- */
+
+/* Covers the page, so he can stand at the bottom without making it scroll. */
+.stage {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
-.project:hover h3 a {
-  color: var(--red);
-  text-decoration-color: var(--red);
+.jack,
+.mind {
+  position: absolute;
+  right: 3.4vw;
+  bottom: 0;
+  width: var(--jack);
+  aspect-ratio: 498 / 830;
 }
-.project p {
-  max-width: 32em;
+.jack {
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
 }
-.project .stars {
-  padding-top: 14px;
-}
-.project-narrow {
-  grid-column: 1 / 5;
-}
-.project-wide {
-  grid-column: 5 / 13;
-}
-.project-lead,
-.project-left {
-  grid-column: 1 / -1;
-}
-.also {
-  padding-top: clamp(84px, 8.6vw, 140px);
-}
-.after {
-  padding-top: 28px;
-}
-
-/* --- About, notes --------------------------------------------------------- */
-
-.about {
-  display: flex;
-  flex-direction: column;
-  gap: 0.82em;
-  padding-bottom: 1.3em;
-}
-.pics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 28px;
-}
-.pics figure {
-  flex: var(--r) 0 0;
-  min-width: 0;
-  color: var(--mute);
-  font-size: 16px;
-}
-.pics img {
+.jack img,
+.jack svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  margin-bottom: 10px;
-  border-radius: 7px;
-  aspect-ratio: var(--r);
-  object-fit: cover;
+  height: 100%;
 }
-.week {
-  grid-column: 1 / 6;
-  scroll-margin-top: 32px;
+.eyes ellipse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lid 6s steps(1) 2s infinite;
 }
-.notes {
-  grid-column: 7 / 13;
-  scroll-margin-top: 32px;
+.asleep .eyes ellipse {
+  transform: scale(1.5, 0.26);
+  animation: none;
 }
-.week .big,
-.notes .big {
-  padding-bottom: 0.5em;
+@keyframes lid {
+  0% {
+    transform: scaleY(0.14);
+  }
+  2.4% {
+    transform: none;
+  }
 }
-.lines {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  font-size: 21px;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
+
+/* A thought: two bubbles from his hair, then the cloud. */
+.mind > i {
+  position: absolute;
+  top: 9%;
+  left: 18.5%;
+  width: 6.4%;
+  aspect-ratio: 1;
+  border: calc(var(--jack) * 0.019) solid var(--drawn);
+  border-radius: 50%;
+  background: #fff;
+  translate: -50% -50%;
+  transition: scale 0.35s cubic-bezier(0.3, 1.7, 0.5, 1);
 }
-.lines a {
-  text-decoration-color: transparent;
+.mind > i + i {
+  top: 0.6%;
+  left: 11%;
+  width: 10%;
+  transition-delay: 0.14s;
 }
-.lines a:hover {
-  text-decoration-color: var(--red);
+.cloud {
+  position: absolute;
+  bottom: calc(100% + var(--jack) * 0.045);
+  right: -1vw;
+  width: clamp(380px, 27vw, 450px);
+  padding: 32px 34px 30px;
+  color: #101011;
+  font-size: clamp(17px, 1.3vw, 21px);
+  line-height: 1.3;
+  text-align: center;
+  transform-origin: 22% 100%;
+  transition: scale 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
-.notes .lines {
-  gap: 34px;
+a.cloud {
+  pointer-events: auto;
 }
-.note {
-  display: flex;
-  align-items: flex-start;
-  gap: 24px;
+.cloud svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
-.note img {
-  flex: none;
-  width: 104px;
-  height: 128px;
-  border-radius: 6px;
-  object-fit: cover;
+.cloud path {
+  fill: #fff;
+  stroke: var(--drawn);
+  stroke-linejoin: round;
 }
-.note p {
-  overflow-wrap: anywhere;
-}
-.note time {
+.cloud b,
+.cloud u {
+  position: relative;
   display: block;
-  padding-top: 6px;
-  color: var(--mute);
-  font-size: 16px;
+}
+.cloud b {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  transition: opacity 0.2s;
+}
+.cloud u {
+  margin-top: 5px;
+  color: #d02a17;
+  font-size: 0.84em;
+  text-decoration: none;
+}
+.cloud:hover {
+  color: #101011;
+}
+.cloud:hover u {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.js .mind:not(.on) > i,
+.js .mind:not(.on) .cloud {
+  scale: 0;
+}
+/* Without JavaScript nothing draws the outline, so it's a plain rounded box. */
+html:not(.js) .cloud {
+  border: 7px solid var(--drawn);
+  border-radius: 40px;
+  background: #fff;
+}
+.first .cloud {
+  transition-delay: 0.3s;
+}
+.mind.swap .cloud {
+  scale: 0.93;
+  transition: scale 0.2s ease-in;
+}
+.mind.swap b {
+  opacity: 0;
+}
+.flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+}
+.lost {
+  width: 60vw;
 }
 
 /* --- /weeks and 404 ------------------------------------------------------- */
 
-.page-head {
-  padding-block: clamp(40px, 5.4vw, 92px) clamp(44px, 4.4vw, 72px);
+.page {
+  padding-block: clamp(56px, 8vw, 128px) clamp(40px, 5vw, 80px);
 }
-.page-head p {
+.page h1 {
+  font-size: clamp(36px, 6.4vw, 118px);
+  line-height: 1.07;
+  letter-spacing: -0.052em;
+}
+.page p {
   max-width: 34em;
-  padding-top: 20px;
+  padding-top: 24px;
 }
 .year {
   padding-bottom: clamp(56px, 6vw, 96px);
 }
-.year > h2 {
+.year h2 {
   padding-bottom: 0.6em;
+  font-size: clamp(27px, 3.2vw, 52px);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
 }
 .year article {
-  row-gap: 14px;
-  padding-block: 28px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 28px;
+  padding-block: 24px;
   border-top: 1px solid var(--line);
   scroll-margin-top: 16px;
 }
-.year article h3 {
-  grid-column: 1 / 5;
-  font-size: 27px;
-  line-height: 1.2;
-  letter-spacing: -0.028em;
+.year h3 {
+  font-size: inherit;
 }
-.year article h3 span {
+.year h3 span {
   display: block;
-  padding-top: 6px;
-  font-size: 16px;
   font-weight: 400;
-  letter-spacing: 0;
 }
-.year article ul {
-  grid-column: 5 / 13;
+.year ul {
+  display: grid;
+  grid-column: 2 / -1;
+  gap: 8px;
 }
-
-@media (min-width: 861px) {
-  .project-lead,
-  .project-left {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 0 32px;
-    align-items: end;
-  }
-  .project-lead .pic {
-    grid-column: 1 / 10;
-  }
-  .project-lead .words {
-    grid-column: 10 / 13;
-  }
-  .project-left .pic {
-    grid-column: 5 / 13;
-    grid-row: 1;
-  }
-  .project-left .words {
-    grid-column: 1 / 5;
-    grid-row: 1;
-  }
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  color: var(--mute);
 }
 
-@media (max-width: 860px) {
-  .grid {
-    display: flex;
-    flex-direction: column;
+/* Short windows: leave room between the cloud and the links. */
+@media (max-height: 820px) {
+  :root {
+    --jack: min(28vw, 35vh);
   }
-  .grid > * {
-    width: 100%;
+}
+/* Narrower than this there's no room for the cloud beside the headline. */
+@media (max-width: 1000px) {
+  .hello {
+    margin-block: 0 auto;
   }
-  .projects {
-    gap: 56px;
+  .cloud {
+    right: 0;
+    width: 300px;
   }
-  #latest {
-    gap: 56px;
+}
+@media (max-width: 760px) {
+  :root {
+    --jack: min(46vw, 215px);
   }
   .top nav {
-    gap: clamp(8px, 3.4vw, 15px);
-    font-size: clamp(14px, 4.1vw, 16px);
+    gap: clamp(8px, 3.4vw, 16px);
+    font-size: clamp(15px, 4.3vw, 17px);
   }
   .top .opt {
     display: none;
   }
-  .strings svg {
-    height: 120px;
+  .hello {
+    width: auto;
+    padding-block: 32px 0;
+    font-size: min(9.9vw, 60px);
   }
-  .w[aria-expanded='true'] .th:not(.vinyl) {
-    width: 1.5em;
+  .projects {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    width: 55vw;
+    padding-top: 190px;
+    font-size: 15px;
+    line-height: 1.4;
   }
-  .pics {
-    gap: 22px 16px;
+  .jack,
+  .mind {
+    right: -3vw;
   }
-  .pics .full {
-    flex-basis: 100%;
+  .cloud {
+    right: 6vw;
+    width: min(84vw, 330px);
+    padding: 26px 20px 24px;
+    font-size: 16px;
+    transform-origin: 60% 100%;
+  }
+  .lost {
+    width: auto;
+    padding-bottom: 480px;
+  }
+  .year article {
+    display: block;
+  }
+  .year ul {
+    padding-top: 14px;
+  }
+}
+@media (min-width: 480px) and (max-width: 760px) {
+  .projects {
+    padding-top: 320px;
+  }
+}
+@media (max-width: 360px) {
+  :root {
+    --jack: 53vw;
+  }
+  .projects {
+    gap: 9px;
+    width: 50vw;
+    padding-top: 200px;
+    font-size: 14px;
+  }
+  .cloud {
+    padding-inline: 14px;
+    font-size: 15px;
   }
 }
 
