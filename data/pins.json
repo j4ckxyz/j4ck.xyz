@@ -1,8 +1,24 @@
 {
   "pins": [
-    { "repo": "tweets-2-bsky", "url": "https://github.com/j4ckxyz/tweets-2-bsky", "description": "Cross-post from X to Bluesky: threads, media and a web dashboard.", "stars": 31 },
-    { "repo": "recall", "url": "https://github.com/j4ckxyz/recall", "description": "Self-hosted memory of you, shared by every AI agent over MCP. One 10 MB Rust binary, encrypted, fuzzy search, runs on a Raspberry Pi.", "stars": 6 },
-    { "repo": "Aurelia", "url": "https://github.com/j4ckxyz/Aurelia", "description": "A fast, native music player for Jellyfin (macOS, Windows, Linux), built with MyGo", "stars": 5 },
-    { "repo": "lantern", "url": "https://github.com/j4ckxyz/lantern", "description": "A desk device for your own Hermes Agent: a Raspberry Pi and a 5-inch touchscreen that boot straight into a chat. Formerly Hermlet.", "stars": 1 }
+    {
+      "repo": "tweets-2-bsky",
+      "url": "https://github.com/j4ckxyz/tweets-2-bsky",
+      "description": "Cross-post from X to Bluesky: threads, media and a web dashboard."
+    },
+    {
+      "repo": "recall",
+      "url": "https://github.com/j4ckxyz/recall",
+      "description": "Self-hosted memory of you, shared by every AI agent over MCP. One 10 MB Rust binary, encrypted, fuzzy search, runs on a Raspberry Pi."
+    },
+    {
+      "repo": "Aurelia",
+      "url": "https://github.com/j4ckxyz/Aurelia",
+      "description": "A fast, native music player for Jellyfin (macOS, Windows, Linux), built with MyGo"
+    },
+    {
+      "repo": "lantern",
+      "url": "https://github.com/j4ckxyz/lantern",
+      "description": "A desk device for your own Hermes Agent: a Raspberry Pi and a 5-inch touchscreen that boot straight into a chat. Formerly Hermlet."
+    }
   ]
 }

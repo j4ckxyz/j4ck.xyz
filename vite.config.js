@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite'
-import { renderPage, NOW_FILE, PINS_FILE, PROJECTS_FILE } from './scripts/render.mjs'
+import { CONTENT, NOW_FILE, PINS_FILE, renderPage } from './scripts/render.mjs'
 
 // Fills the build-time placeholders (see scripts/render.mjs) so every page
 // ships as plain HTML with no client-side fetching. Runs before Vite's own
@@ -14,10 +14,10 @@ const pages = () => ({
       if (['/projects', '/now', '/weeks', '/404'].includes(path)) req.url = `${path}.html${query ? `?${query}` : ''}`
       next()
     })
-    const watched = [NOW_FILE, PINS_FILE, PROJECTS_FILE]
-    server.watcher.add(watched)
-    server.watcher.on('change', (file) => {
-      if (watched.includes(file)) server.ws.send({ type: 'full-reload' })
+    // Saving a content or data file reloads the page.
+    server.watcher.add([CONTENT, NOW_FILE, PINS_FILE])
+    server.watcher.on('all', (_event, file) => {
+      if (file.startsWith(CONTENT) || file === NOW_FILE || file === PINS_FILE) server.ws.send({ type: 'full-reload' })
     })
   },
 })

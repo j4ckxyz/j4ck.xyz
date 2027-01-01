@@ -4,7 +4,7 @@ name: Weekly site update
 #    of GitHub + Bluesky activity, using only that week's items (needs the
 #    OPENROUTER_API_KEY secret; skipped without it). Does nothing if that week
 #    already has an entry. Run by hand with a week (e.g. 2026-W46) to fill one in.
-#    Projects: copy the repositories pinned on GitHub, with their stars.
+#    Projects: copy the repositories pinned on GitHub.
 # 2. Images: pull the current Bluesky avatar and regenerate the avatar,
 #    favicons and Open Graph cards (the Now card shows the new statuses).
 # 3. Commit whatever changed; the push triggers the Cloudflare Pages build.

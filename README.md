@@ -1,25 +1,28 @@
 # j4ck.xyz
 
-My personal site. Static HTML and plain CSS, built with Vite. No frameworks.
+My personal site. Static HTML, plain CSS and one small script, built with Vite. No frameworks.
 
-- `index.html`: the whole site on one page: hello, `#projects`, `#about`, `#now` and `#notes`
-- `projects.html`, `now.html`: share-card pages. Link previews read their Open Graph tags; visitors are sent on to `/#projects` and `/#now`
+**To change the words, edit the Markdown in [`content/`](content/README.md) and push.** The colours, font and rules for reusing the look elsewhere are in [`THEME.md`](THEME.md).
+
+- `content/`: all the words, in Markdown
+- `index.html`: the homepage: one sentence, the `#projects` row and me
+- `projects.html`, `now.html`: share-card pages. Link previews read their Open Graph tags; visitors are sent on to `/#projects` and `/weeks`
 - `weeks.html`: `/weeks`, every past week grouped by year and ISO week number (each week linkable, e.g. `/weeks#2026-w44`)
 - `404.html`: not-found page
-- `scripts/render.mjs`: build-time partials (head/meta, header, avatar, projects, weeks) filled in by `vite.config.js`
-- `scripts/home.mjs`: the words that unfold and the guitar strings
-- `scripts/latest-note.mjs`: shows the two newest posts from notes.j4ck.xyz, fetched in the browser
+- `scripts/render.mjs`: build-time partials (head/meta, top bar, text, projects, weeks) filled in by `vite.config.js`
+- `scripts/content.mjs`: reads and checks the Markdown
+- `scripts/jack.js`: the only script visitors load: his eyes, the swelling letters and the text under "Lately"
+- `public/jack.svg`: the character, without his eyes
 - `styles/main.css`: colours for light and dark, then everything else
 - `data/pins.json`: the projects shown, copied weekly from the repositories pinned on GitHub
-- `data/projects.json`: my own words and picture for each project
 - `data/now.json`: weekly updates, newest first
 - `public/fonts/`: self-hosted Geist (OFL)
 
 ## Changing the projects
 
-Pin or unpin repositories on GitHub. The site follows at the next weekly update, in the same order, or straight away if you run the workflow from the Actions tab.
+Pin or unpin repositories on GitHub. The site follows at the next weekly update, or straight away if you run the workflow from the Actions tab.
 
-A newly pinned repository shows its GitHub description and no picture. To give it both, add an entry to `data/projects.json` under the repository's exact name, with images in `public/img/`. The star count appears from 10 stars.
+A newly pinned repository shows its GitHub description until you add `content/projects/NAME.md`. See the [editing guide](content/README.md).
 
 ## Weekly update
 
@@ -29,7 +32,7 @@ A newly pinned repository shows its GitHub description and no picture. To give i
    - Preview the input: `node scripts/update-now.mjs --dry-run` (add `--week 2026-W45` for a specific week)
    - Fill in or redo weeks: `--week 2026-W46`, `--from 2026-W01 --to 2026-W10`, `--force`; try them out without publishing with `--out /tmp/trial.json`
    - Run by hand from the Actions tab with an optional `week` input
-2. **Projects** (`scripts/update-pins.mjs`): copies the pinned repositories and their stars from GitHub to `data/pins.json`. If GitHub doesn't answer, last week's stay.
+2. **Projects** (`scripts/update-pins.mjs`): copies the pinned repositories from GitHub to `data/pins.json`. If GitHub doesn't answer, last week's stay.
 3. **Images** (`scripts/update-assets.mjs`): downloads the current Bluesky profile picture and regenerates `public/avatar.png`, the favicon set and the Open Graph cards in `public/og/` (home, projects, now; the now card is shared by `/now` and `/weeks` and shows the newest week). Cards are rendered with satori + resvg using the vendored fonts in `scripts/og/fonts/` and the palette from `styles/main.css`. `--local` reuses the last downloaded avatar.
 
 The avatar's blink is drawn over the eyes of the current picture, so a new Bluesky avatar appears without it until `BLINKS` and the eye positions in `styles/main.css` are updated.
@@ -42,7 +45,7 @@ Image URLs in the HTML carry a content hash (`?v=…`), so a new avatar or card 
 npm install
 npm run dev     # local server
 npm run build   # outputs to dist/
-npm test        # weekly job, page templates, notes, strings and data checks
+npm test        # weekly job, page templates, content and data checks
 ```
 
 ## Deployment

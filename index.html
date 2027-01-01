@@ -6,79 +6,16 @@
     <!--meta:home-->
   </head>
   <body>
-    <!--nav:home-->
+    <!--top:home-->
 
-    <main>
-      <!-- A .w button unfolds the .more it names in aria-controls (scripts/home.mjs). -->
-      <section class="wrap page-head" aria-label="Hello">
-        <h1 class="hero"><span id="hello">Hi,</span><script>(function (h) { document.getElementById('hello').textContent = h < 5 ? 'Still up?' : h < 12 ? 'Morning,' : h < 18 ? 'Afternoon,' : 'Evening,' })(new Date().getHours())</script> I'm <!--avatar-->Jack. I make apps for <span class="nb"><button type="button" class="w" aria-expanded="false" aria-controls="more-web"><img class="th" src="%v:/img/thumb-twitter.webp%" alt="" width="320" height="202" />the open web</button>,</span> <span class="more" id="more-web" hidden>where your name and your posts belong to you, </span>for <button type="button" class="w" aria-expanded="false" aria-controls="more-music"><span class="th vinyl" aria-hidden="true"></span>music</button> <span class="more" id="more-music" hidden>you own instead of rent, </span>and for <span class="nb"><button type="button" class="w" aria-expanded="false" aria-controls="more-fun"><img class="th" src="%v:/img/thumb-lantern.webp%" alt="" width="320" height="226" />the fun of it</button>.</span><span class="more" id="more-fun" hidden> One of them is a robot that sits on my desk.</span></h1>
-        <div class="cta">
-          <a class="btn" href="#projects">See what I've made</a>
-          <a href="mailto:jack@j4ck.xyz">Email me</a>
-        </div>
-      </section>
-
-      <section class="strings" aria-label="Guitar strings" data-strings>
-        <svg viewBox="0 0 1000 150" preserveAspectRatio="none" aria-hidden="true">
-          <path stroke-width="4" d="M0 12 L1000 12" />
-          <path stroke-width="3.2" d="M0 37 L1000 37" />
-          <path stroke-width="2.5" d="M0 62 L1000 62" />
-          <path stroke-width="1.9" d="M0 87 L1000 87" />
-          <path stroke-width="1.4" d="M0 112 L1000 112" />
-          <path stroke-width="1" d="M0 137 L1000 137" />
-        </svg>
-      </section>
-      <div class="wrap strum mute">
-        <p>Go on, have a strum. It's an E major, so you can't go wrong.</p>
-        <button type="button" class="text-btn" data-sound>Turn the sound on</button>
-      </div>
-
-      <section id="projects" class="wrap section">
-        <h2 class="big">What I've made</h2>
-        <div class="grid projects">
+    <!-- The words are in content/home.md and content/projects/. -->
+    <main class="home">
+      <h1 class="hello"><!--body:home--></h1>
+      <ul id="projects" class="projects" aria-label="Projects">
 <!--projects-->
-        </div>
-        <p class="big also">I've also put Bluesky inside <a href="https://github.com/j4ckxyz/mockingbird"><img class="th" src="%v:/img/thumb-twitter.webp%" alt="" width="320" height="202" loading="lazy" />Twitter apps from 2009</a>, taken the guitar out of <a href="https://github.com/j4ckxyz/guitar-remover"><img class="th" src="%v:/img/thumb-guitar-remover.webp%" alt="" width="320" height="256" loading="lazy" />any song you like</a> and run <a href="https://github.com/j4ckxyz/ltctl">my amp</a> from the command line.</p>
-        <p class="after strong"><a href="https://github.com/j4ckxyz?tab=repositories">See everything on GitHub</a></p>
-      </section>
-
-      <section id="about" class="wrap" aria-label="About me">
-        <div class="big about">
-          <p>Most of this starts because I want the thing to exist. I use <button type="button" class="w" aria-expanded="false" aria-controls="more-ai">AI</button> for nearly all of it, and I like finding out what it can't do.<span class="more" id="more-ai" hidden> I once tested Claude by getting it to port the original Angry Birds to my Mac.</span></p>
-          <p>Away from the keyboard I play <span class="nb"><button type="button" class="w" aria-expanded="false" aria-controls="more-guitar"><img class="th" src="%v:/img/thumb-guitar.webp%" alt="" width="320" height="215" loading="lazy" />guitar</button>,</span> <span class="more" id="more-guitar" hidden>mostly a knock-off Red Special that I've learnt to restring myself, </span>buy more <button type="button" class="w" aria-expanded="false" aria-controls="more-queen">Queen records</button> than I need <span class="more" id="more-queen" hidden>(A Day at the Races turned 50, so I bought it again in blue) </span>and take photos of whatever the <button type="button" class="w" aria-expanded="false" aria-controls="more-sky"><img class="th" src="%v:/img/thumb-sky.webp%" alt="" width="320" height="149" loading="lazy" />sky</button> over Jersey is doing.<span class="more" id="more-sky" hidden> Usually at sunset, usually freezing.</span></p>
-        </div>
-        <div class="pics">
-          <figure class="full" style="--r: 1.345"><img src="%v:/img/surfers.webp%" alt="Two surfers carrying boards out of the sea under a red sunset" width="1233" height="917" loading="lazy" /><figcaption>Time to go</figcaption></figure>
-          <figure style="--r: 1"><img src="%v:/img/moon.webp%" alt="An orange full moon in a black sky" width="540" height="540" loading="lazy" /><figcaption>The moon, orange for once</figcaption></figure>
-          <figure style="--r: 0.744"><img src="%v:/img/guitar.webp%" alt="A red electric guitar with chrome pickups, seen close up" width="640" height="861" loading="lazy" /><figcaption>Freshly restrung, still dusty</figcaption></figure>
-        </div>
-      </section>
-
-      <section id="latest" class="wrap grid section" aria-label="Lately">
-        <div id="now" class="week">
-          <h2 class="big">This week I've been</h2>
-          <ul class="lines">
-<!--now:lines-->
-          </ul>
-          <p class="after"><a href="/weeks">Every week before this one</a></p>
-        </div>
-        <div id="notes" class="notes">
-          <h2 class="big">and saying</h2>
-          <div class="lines" data-notes>
-            <p>whatever's on my mind, over on my notes page.</p>
-          </div>
-          <p class="after"><a href="https://notes.j4ck.xyz">All my notes</a></p>
-        </div>
-      </section>
+      </ul>
     </main>
-
-    <footer class="wrap">
-      <p class="big" style="max-width: 24em">If any of this sounds like your sort of thing, say hello. I'm on <a href="https://bsky.app/profile/j4ck.xyz">Bluesky</a> more than I should be.</p>
-      <p class="cta"><a class="btn" href="mailto:jack@j4ck.xyz">Email me</a></p>
-      <p class="foot"><span>© %YEAR% j4ck.xyz</span><a href="https://github.com/j4ckxyz">GitHub</a><a href="https://surf.social/feed/surf%2Fprofile%2F01jfjy6t4647v5r6v2fx203c2r">Surf</a><a href="https://blog.j4ck.xyz">Blog</a></p>
-    </footer>
-
-    <script type="module" src="/scripts/home.mjs"></script>
-    <script type="module" src="/scripts/latest-note.mjs"></script>
+    <!--jack:home-->
+    <script type="module" src="/scripts/jack.js"></script>
   </body>
 </html>

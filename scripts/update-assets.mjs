@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import satori from 'satori'
 import { Resvg } from '@resvg/resvg-js'
+import { loadContent } from './content.mjs'
 import { loadNow, loadProjects, sentence, NOW_FALLBACK } from './render.mjs'
 
 const BSKY_ACTOR = 'j4ck.xyz'
@@ -122,37 +123,53 @@ async function render(tree, file) {
   writeFileSync(file, await sharp(png).png({ compressionLevel: 9, palette: true, quality: 95 }).toBuffer())
 }
 
-function cards(c, avatarUri) {
-  const PAD = 72
-  const big = (size) => ({ fontSize: size, fontWeight: 500, lineHeight: 1.18, letterSpacing: '-0.04em' })
-  // Every card: words at the top, the site's six red strings across the bottom.
-  const strings = [6, 5, 4, 3, 2, 1.5].map((height, i) =>
-    h('div', { position: 'absolute', left: 0, bottom: 118 - i * 20, width: W, height, background: c.red }),
-  )
-  const card = (...children) =>
-    h('div', { width: W, height: H, display: 'flex', position: 'relative', background: c.paper, color: c.ink, fontFamily: 'Geist' },
-      h('div', { position: 'absolute', left: PAD, top: 60, width: W - PAD * 2, display: 'flex', flexDirection: 'column' }, ...children),
-      ...strings,
-    )
-  const top = h('div', { display: 'flex', alignItems: 'center', gap: 20, fontSize: 30, fontWeight: 500, marginBottom: 36 },
-    img(avatarUri, { width: 72, height: 72, borderRadius: 9999 }), 'j4ck.xyz')
+// The character, with his eyes, standing at the bottom right of a card.
+async function character(width) {
+  const svg = readFileSync(pub('jack.svg'), 'utf8')
+  const eyes = '<ellipse cx="120" cy="287.5" rx="10" ry="12.5"/><ellipse cx="171.5" cy="291" rx="10.5" ry="13"/>'
+  const png = new Resvg(svg.replace('</svg>', `${eyes}</svg>`), { fitTo: { mode: 'width', value: width * 2 } }).render().asPng()
+  return `data:image/png;base64,${Buffer.from(png).toString('base64')}`
+}
 
-  const home = card(top, h('div', big(80), "I'm Jack. I make apps for the open web, for music and for the fun of it."))
+function cards(c, avatarUri, jackUri) {
+  const PAD = 72
+  const big = (size) => ({ fontSize: size, fontWeight: 500, lineHeight: 1.1, letterSpacing: '-0.05em' })
+  const card = (...children) =>
+    h('div', { width: W, height: H, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: PAD, background: c.paper, color: c.ink, fontFamily: 'Geist' },
+      h('div', { display: 'flex', alignItems: 'center', gap: 20, fontSize: 30, fontWeight: 500 },
+        img(avatarUri, { width: 80, height: 80, borderRadius: 9999 }), 'j4ck.xyz'),
+      h('div', { display: 'flex', flexDirection: 'column' }, ...children),
+    )
+
+  // The whole headline, with its links in red.
+  const words = []
+  let glued = false // does this piece carry on the last word, like the comma after a link?
+  for (const { text, href } of loadContent('home').body) {
+    for (const part of text.split(/(\s+)/).filter(Boolean)) {
+      if (!part.trim()) {
+        glued = false
+        continue
+      }
+      const piece = h('div', { color: href ? c.red : c.ink }, part)
+      if (glued) words.at(-1).push(piece)
+      else words.push([piece])
+      glued = true
+    }
+  }
+  const JACK = 210
+  const home = h('div', { width: W, height: H, display: 'flex', position: 'relative', overflow: 'hidden', background: c.paper, color: c.ink, fontFamily: 'Geist' },
+    h('div', { ...big(74), lineHeight: 1.12, letterSpacing: '-0.035em', position: 'absolute', left: PAD, top: 0, width: 800, height: H, display: 'flex', flexWrap: 'wrap', alignContent: 'center', columnGap: 16 },
+      ...words.map((pieces) => h('div', { display: 'flex' }, ...pieces))),
+    img(jackUri, { position: 'absolute', right: PAD, bottom: 0, width: JACK, height: (JACK * 830) / 498 }),
+  )
 
   const names = loadProjects().map((p) => p.name)
-  const projects = card(
-    top,
-    h('div', big(80), "What I've made"),
-    h('div', { ...big(46), color: c.mute, marginTop: 20, letterSpacing: '-0.03em' }, new Intl.ListFormat('en-GB').format(names)),
-  )
+  const projects = card(h('div', big(92), loadContent('projects').heading), h('div', { ...big(50), color: c.faint, marginTop: 18 }, new Intl.ListFormat('en-GB').format(names)))
 
   const latest = loadNow()[0] || NOW_FALLBACK
   const now = card(
-    top,
-    h('div', big(64), "This week I've been"),
-    h('div', { display: 'flex', flexDirection: 'column', gap: 8, marginTop: 20 },
-      sentence(latest.items.slice(0, 3)).map((line) => h('div', { fontSize: 33, lineHeight: 1.3, letterSpacing: '-0.015em' }, line.text)),
-    ),
+    h('div', { ...big(72), marginBottom: 22 }, loadContent('now').heading),
+    ...sentence(latest.items.slice(0, 3)).map((line) => h('div', { fontSize: 33, lineHeight: 1.35, letterSpacing: '-0.015em', color: c.mute }, line.text)),
   )
 
   return { home, projects, now }
@@ -174,7 +191,7 @@ const avatarUri = `data:image/png;base64,${(await square(source, 256)).toString(
 
 mkdirSync(pub('og'), { recursive: true })
 const palette = lightPalette()
-for (const [name, tree] of Object.entries(cards(palette, avatarUri))) {
+for (const [name, tree] of Object.entries(cards(palette, avatarUri, await character(210)))) {
   await render(tree, pub(`og/${name}.png`))
 }
 console.log('Wrote avatar, favicons and OG cards (home, projects, now).')
