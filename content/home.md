@@ -6,6 +6,7 @@ nav:
   - "[Blog](https://blog.j4ck.xyz)"
   - "[GitHub](https://github.com/j4ckxyz)"
   - "[Bluesky](https://bsky.app/profile/j4ck.xyz)"
+  - "[Twitter](https://x.com/jglypt)"
   - "[Email](mailto:jack@j4ck.xyz)"
 thoughts: []
 more: See every week

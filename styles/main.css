@@ -498,9 +498,25 @@ a.cloud {
     padding-top: 320px;
   }
 }
+/* Beside the avatar the links run out of room, so they go below it. */
+@media (max-width: 430px) {
+  .top {
+    flex-wrap: wrap;
+  }
+  .top nav {
+    flex-wrap: wrap;
+  }
+  .me + nav {
+    flex-basis: 100%;
+  }
+}
 @media (max-width: 360px) {
   :root {
     --jack: 53vw;
+  }
+  .top nav {
+    gap: 8px;
+    font-size: 14px;
   }
   .projects {
     gap: 9px;
