@@ -19,49 +19,6 @@ const THINK = 7000 // ms per thought
 const REREAD = 40_000 // quiet time before he reads it again
 const SLEEP = 90_000 // quiet time before he nods off
 
-/* --- The cloud's outline, drawn to fit the thought inside it --------------- */
-
-function drawCloud() {
-  const pad = 13
-  const w = cloud.offsetWidth - pad * 2
-  const h = cloud.offsetHeight - pad * 2
-  const r = Math.min(h / 2, 46)
-  const bend = (Math.PI * r) / 2
-  // A rounded rectangle, one side or corner at a time: [length, point at distance q].
-  const arc = (cx, cy, from) => [bend, (q) => [cx + Math.cos(from + q / r) * r, cy + Math.sin(from + q / r) * r]]
-  const sides = [
-    [w - r * 2, (q) => [r + q, 0]],
-    arc(w - r, r, -Math.PI / 2),
-    [h - r * 2, (q) => [w, r + q]],
-    arc(w - r, h - r, 0),
-    [w - r * 2, (q) => [w - r - q, h]],
-    arc(r, h - r, Math.PI / 2),
-    [h - r * 2, (q) => [0, h - r - q]],
-    arc(r, r, Math.PI),
-  ]
-  const all = sides.reduce((sum, [length]) => sum + length, 0)
-  const at = (s) => {
-    for (const [length, point] of sides) {
-      if (s <= length) return point(s)
-      s -= length
-    }
-    return [r, 0]
-  }
-  // Uneven puffs, so it looks drawn by hand.
-  const puffs = Math.round(all / 52)
-  let d = ''
-  for (let i = 0; i <= puffs; i++) {
-    const n = i % puffs
-    const s = ((((n + 0.28 * Math.sin(n * 2.4)) * all) / puffs) % all + all) % all
-    const [x, y] = at(s).map((v) => (v + pad).toFixed(1))
-    d += i ? `A29 27 0 0 1 ${x} ${y}` : `M${x} ${y}`
-  }
-  const path = cloud.querySelector('path')
-  path.setAttribute('d', `${d}Z`)
-  path.setAttribute('stroke-width', Math.max(4.5, jack.offsetWidth * 0.019))
-}
-new ResizeObserver(drawCloud).observe(cloud)
-
 /* --- The headline, one letter at a time ------------------------------------ */
 
 const letters = [] // { el, weight, shown, x, y, repo }
