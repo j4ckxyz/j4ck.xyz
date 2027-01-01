@@ -11,7 +11,7 @@ My personal site. Static HTML, plain CSS and one small script, built with Vite. 
 - `404.html`: not-found page
 - `scripts/render.mjs`: build-time partials (head/meta, top bar, text, projects, weeks) filled in by `vite.config.js`
 - `scripts/content.mjs`: reads and checks the Markdown
-- `scripts/jack.js`: the only script visitors load: his eyes, the swelling letters, the thoughts and the camera flash
+- `scripts/jack.js`: the only script visitors load: his eyes, the swelling letters and the text under "Lately"
 - `public/jack.svg`: the character, without his eyes
 - `styles/main.css`: colours for light and dark, then everything else
 - `data/pins.json`: the projects shown, copied weekly from the repositories pinned on GitHub

@@ -1,13 +1,11 @@
 // The character: he looks at the pointer, the headline's letters swell wherever
-// he's looking, and he thinks about my week.
+// he's looking, and the note above him goes through my week.
 // Everything works without this file; he just stands still.
 const stage = document.querySelector('.stage')
 const jack = stage.querySelector('.jack')
 const eyes = stage.querySelector('.eyes')
-const mind = stage.querySelector('.mind')
-const cloud = stage.querySelector('.cloud')
-const thought = cloud.querySelector('b')
-const flash = stage.querySelector('.flash')
+const note = stage.querySelector('.note')
+const thought = note.querySelector('span')
 const hello = document.querySelector('.hello')
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 const thoughts = JSON.parse(stage.dataset.thoughts || '[]')
@@ -15,9 +13,9 @@ const thoughts = JSON.parse(stage.dataset.thoughts || '[]')
 const THIN = 270 // letter weights, away from and under his gaze
 const BOLD = 820
 const READ = 75 // ms per letter
-const THINK = 7000 // ms per thought
+const THINK = 9000 // ms per thought
 const REST = 4000 // how long the pointer has to be still, or a read finished, before he reads on
-const SLEEP = 90_000 // quiet time before he nods off
+const TIRED = 90_000 // quiet time before he stops reading
 
 /* --- The headline, one letter at a time ------------------------------------ */
 
@@ -98,72 +96,37 @@ let pointer = null // where the pointer is, on the page
 let moved = 0 // when someone last did something
 let place = 0 // the letter he's up to, if he's reading
 let resume = 500 // when he can read on
-let thinking = false
-let glance = 0 // he looks at his thought until this time
-let next = 0 // when the next thought comes
+let next = THINK // when the next thought comes
 let turn = 0
 let held = false // someone is reading the thought
-let asleep = false
-let changing
-
-function think(text, sleepy = false) {
-  mind.classList.remove('first')
-  mind.classList.add('swap')
-  clearTimeout(changing)
-  changing = setTimeout(() => {
-    thought.textContent = text
-    jack.classList.toggle('asleep', sleepy)
-    mind.classList.remove('swap')
-  }, 230)
-}
 
 // Someone is here.
 function stir() {
   moved = now()
   place = 0
   resume = moved + REST
-  if (asleep) {
-    asleep = false
-    next = moved + THINK
-    think(thoughts[turn % thoughts.length])
-  }
 }
 
-function startThinking(t) {
-  thinking = true
-  mind.classList.add('on', 'first')
-  glance = t + 2200
-  next = t + THINK + 500
-}
-
+// Once through the week, then it settles on the first thing again.
 function mull(t) {
-  if (!thinking) {
-    if (t > 5000) startThinking(t)
-    return
-  }
-  if (asleep || !thoughts.length) return
-  if (t - moved > SLEEP) {
-    asleep = true
-    think(stage.dataset.asleep, true)
-  } else if (!held && t > next && turn < thoughts.length && thoughts.length > 1) {
-    // Once round, then he settles on the first one.
-    turn++
-    next = t + THINK
-    glance = t + 1700
-    think(thoughts[turn % thoughts.length])
-  }
+  if (held || t < next || thoughts.length < 2 || turn >= thoughts.length) return
+  turn++
+  next = t + THINK
+  note.classList.add('swap')
+  setTimeout(() => {
+    thought.textContent = thoughts[turn % thoughts.length]
+    note.classList.remove('swap')
+  }, 250)
 }
 
 // Where he's looking, as a point on the page, or null for straight ahead.
-function gaze(t, box, passed) {
-  if (asleep) return null
+function gaze(t, passed) {
   const word = picked ? letters.filter((letter) => letter.repo === picked) : []
   if (word.length) return [word.reduce((sum, l) => sum + l.x, 0) / word.length, word.reduce((sum, l) => sum + l.y, 0) / word.length]
-  if (t < glance && t - moved > 1200) return [box.left + scrollX + box.width * 0.1, box.top + scrollY - 60]
   if (pointer && t - moved < REST) return pointer
   if (!letters.length) return pointer
   // Nobody's moving, so he reads the headline, rests, and reads it again.
-  if (t < resume) return null
+  if (t < resume || t - moved > TIRED) return null
   place += passed / READ
   const letter = letters[Math.floor(place)]
   if (letter) return [letter.x, letter.y]
@@ -174,7 +137,6 @@ function gaze(t, box, passed) {
 
 let see = null // his gaze, eased
 let look = [0, 0] // how far his eyes have moved, in drawing units
-let startle = 0
 let last = 0
 function step(t) {
   requestAnimationFrame(step)
@@ -182,7 +144,7 @@ function step(t) {
   last = t
   mull(t)
   const box = jack.getBoundingClientRect()
-  const to = gaze(t, box, passed)
+  const to = gaze(t, passed)
   if (to) see = see ? see.map((v, i) => v + (to[i] - v) * 0.16) : [...to]
 
   const dx = to ? see[0] - scrollX - box.left - box.width * 0.29 : 0
@@ -192,28 +154,18 @@ function step(t) {
   look = [look[0] + (dx * pull - look[0]) * 0.2, look[1] + (dy * pull - look[1]) * 0.2]
   eyes.style.translate = `${look[0].toFixed(2)}px ${look[1].toFixed(2)}px`
 
-  startle *= 0.95
   for (const letter of letters) {
-    let near = startle
-    if (to) near = Math.max(near, Math.exp(-1.6 * (Math.hypot(letter.x - see[0], (letter.y - see[1]) * 1.35) / reach) ** 2))
+    const near = to ? Math.exp(-1.6 * (Math.hypot(letter.x - see[0], (letter.y - see[1]) * 1.35) / reach) ** 2) : 0
     letter.weight += (THIN + (BOLD - THIN) * near - letter.weight) * 0.14
     const shown = Math.round(letter.weight / 8) * 8
     if (shown !== letter.shown) letter.el.style.fontWeight = letter.shown = shown
   }
 }
 
-// Press his camera and the flash startles the letters.
-stage.querySelector('.camera').addEventListener('click', () => {
-  if (still) return
-  flash.getAnimations().forEach((animation) => animation.cancel())
-  flash.animate({ opacity: [1, 0] }, { duration: 500, easing: 'ease-out' })
-  startle = 1
-})
-
-if (still) {
-  mind.classList.add('on')
-} else {
+if (!still) {
   addEventListener('pointermove', (e) => {
+    // Browsers also report a resting pointer when the page loads or moves under it.
+    if (!e.movementX && !e.movementY) return
     pointer = [e.pageX, e.pageY]
     if (picked && !e.target.closest?.('[data-for]')) light(null)
     stir()
@@ -222,18 +174,15 @@ if (still) {
   // A finger that has been lifted isn't pointing any more.
   addEventListener('pointerup', (e) => e.pointerType !== 'mouse' && (pointer = null))
   addEventListener('pointercancel', () => (pointer = null))
-  cloud.addEventListener('pointerenter', () => (held = true))
-  cloud.addEventListener('pointerleave', () => {
+  note.addEventListener('pointerenter', () => (held = true))
+  note.addEventListener('pointerleave', () => {
     held = false
     next = now() + 4000
-  })
-  cloud.addEventListener('focus', () => {
-    stir()
-    if (!thinking) startThinking(now())
   })
   document.fonts.load('480 80px Geist').finally(() => {
     if (hello) {
       splitHeadline()
+      measure() // before the first step, which needs to know where the letters are
       new ResizeObserver(measure).observe(document.body)
     }
     requestAnimationFrame(step)

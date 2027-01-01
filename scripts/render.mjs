@@ -8,7 +8,7 @@
 //   <!--body:PAGE-->      the text of content/PAGE.md
 //   {{PAGE.field}}        one field of content/PAGE.md
 //   <!--projects-->       pinned GitHub repos (data/pins.json) with my words from content/projects/
-//   <!--jack:PAGE-->      the character and his thought bubble
+//   <!--jack:PAGE-->      the character and what's on his mind
 //   <!--now:weeks-->      every Now week grouped by year (/weeks)
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
@@ -167,27 +167,22 @@ export function renderTop(home = false) {
 
 // His eyes are drawn over public/jack.svg so they can move (scripts/jack.js).
 // Without JavaScript he stands still with the first thought showing.
-const CLOUD = `<svg viewBox="0 0 400 158" preserveAspectRatio="none" aria-hidden="true"><path d="M50.3,128.9A42.6 42.6 0 1 1 45.8,44.4A12 12 0 0 0 57.4,37.7A47.4 47.4 0 0 1 133.1,24.5A12 12 0 0 0 150.8,23.5A63.2 63.2 0 0 1 249.8,24.3A12 12 0 0 0 268.1,25.1A48.9 48.9 0 0 1 347.6,36.1A12 12 0 0 0 358.1,42.7A42.6 42.6 0 1 1 348.7,127.1A12 12 0 0 0 335.6,133.5A44.2 44.2 0 0 1 257,134.7A12 12 0 0 0 236,134.5A45.8 45.8 0 0 1 156.9,136A12 12 0 0 0 136.4,136A42.6 42.6 0 0 1 62.9,134.8A12 12 0 0 0 50.3,128.9Z" /></svg>`
-
 export function renderJack(page) {
   const home = loadContent('home')
-  const first = page === 'home' ? thoughts(home)[0] : loadContent(page).thought
-  const words = `<b>${esc(first)}</b>`
-  const bubble =
+  const note =
     page === 'home'
-      ? `<a class="cloud" href="/weeks">${CLOUD}${words}<u>${esc(home.more)}</u></a>`
-      : `<div class="cloud">${CLOUD}${words}</div>`
-  const data = page === 'home' ? ` data-thoughts="${esc(JSON.stringify(thoughts(home)))}" data-asleep="${esc(home.asleep)}"` : ''
+      ? `<a class="note" href="/weeks"><b>${esc(home.lately)}</b><span>${esc(thoughts(home)[0])}</span></a>`
+      : `<p class="note"><span>${esc(loadContent(page).thought)}</span></p>`
+  const data = page === 'home' ? ` data-thoughts="${esc(JSON.stringify(thoughts(home)))}"` : ''
   return `<div class="stage"${data}>
-      <div class="jack" aria-hidden="true"><img src="${versioned('/jack.svg')}" alt="" width="498" height="830" /><svg viewBox="0 0 498 830"><g class="eyes"><ellipse cx="120" cy="287.5" rx="10" ry="12.5" /><ellipse cx="171.5" cy="291" rx="10.5" ry="13" /></g></svg><span class="camera"></span></div>
-      <div class="mind"><i></i><i></i>${bubble}</div>
-      <div class="flash"></div>
+      <div class="jack" aria-hidden="true"><img src="${versioned('/jack.svg')}" alt="" width="498" height="830" /><svg viewBox="0 0 498 830"><g class="eyes"><ellipse cx="120" cy="287.5" rx="10" ry="12.5" /><ellipse cx="171.5" cy="291" rx="10.5" ry="13" /></g></svg></div>
+      ${note}
     </div>`
 }
 
 // What he's thinking: anything I've written in content/home.md, then the newest week.
 export function thoughts(home = loadContent('home'), week = loadNow()[0] || NOW_FALLBACK) {
-  return [...(home.thoughts || []), ...week.items.map((item) => item.text)].map((text) => `${text.replace(/[.…]+$/, '')}${/[?!]$/.test(text) ? '' : '…'}`)
+  return [...(home.thoughts || []), ...week.items.map((item) => item.text)].map((text) => text.replace(/[.…]+$/, ''))
 }
 
 /* --- Text ----------------------------------------------------------------- */

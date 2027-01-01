@@ -22,8 +22,7 @@
   --faint: #86868c;
   --line: #e2e2e5;
   --red: #d02a17;
-  --drawn: #000000; /* the character's outline */
-  --jack: min(28vw, 37.5vh); /* his width; he's 1.667 times as tall */
+  --jack: clamp(120px, min(13.5vw, 21vh), 260px); /* his width; he's 1.667 times as tall */
   --gutter: clamp(24px, 4.6vw, 88px);
   --font: Geist, Helvetica, Arial, sans-serif;
 }
@@ -182,10 +181,10 @@ button:focus-visible {
 /* scripts/jack.js splits this into letters that change weight but keep the width
    they have here, so the sentence doesn't move when it takes over. */
 .hello {
-  width: 64vw;
+  width: 74vw;
   margin-block: auto;
   padding-block: 44px;
-  font-size: clamp(38px, 5.2vw, 96px);
+  font-size: clamp(38px, 5.9vw, 108px);
   font-weight: 480;
   line-height: 1.07;
   letter-spacing: -0.018em;
@@ -220,7 +219,7 @@ button:focus-visible {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
-  width: 60vw;
+  width: 66vw;
 }
 .projects a {
   display: block;
@@ -245,23 +244,12 @@ button:focus-visible {
   overflow: hidden;
   pointer-events: none;
 }
-.jack,
-.mind {
+.jack {
   position: absolute;
-  right: 3.4vw;
+  right: var(--gutter);
   bottom: 0;
   width: var(--jack);
   aspect-ratio: 498 / 830;
-}
-.camera {
-  position: absolute;
-  top: 1%;
-  left: 31%;
-  width: 41%;
-  height: 20%;
-  cursor: pointer;
-  pointer-events: auto;
-  -webkit-tap-highlight-color: transparent;
 }
 .jack img,
 .jack svg {
@@ -275,10 +263,6 @@ button:focus-visible {
   transform-origin: center;
   animation: lid 6s steps(1) 2s infinite;
 }
-.asleep .eyes ellipse {
-  transform: scale(1.5, 0.26);
-  animation: none;
-}
 @keyframes lid {
   0% {
     transform: scaleY(0.14);
@@ -288,97 +272,26 @@ button:focus-visible {
   }
 }
 
-/* A thought: two bubbles from his hair, then the cloud. */
-.mind > i {
+/* What I've been up to, in plain text above his head. */
+.note {
   position: absolute;
-  top: 3.6%;
-  left: 18.9%;
-  width: 6.7%;
-  aspect-ratio: 1;
-  border: calc(var(--jack) * 0.019) solid var(--drawn);
-  border-radius: 50%;
-  background: #fff;
-  translate: -50% -50%;
-  transition: scale 0.35s cubic-bezier(0.3, 1.7, 0.5, 1);
-}
-.mind > i + i {
-  top: -2.2%;
-  left: 12.3%;
-  width: 10.4%;
-  aspect-ratio: 1.1;
-  transition-delay: 0.14s;
-}
-.cloud {
-  position: absolute;
-  bottom: calc(100% + var(--jack) * 0.11);
-  right: -1vw;
-  width: clamp(390px, 28vw, 480px);
-  padding: 42px 40px 40px;
-  color: #101011;
-  font-size: clamp(17px, 1.3vw, 21px);
-  line-height: 1.3;
-  text-align: center;
-  transform-origin: 22% 100%;
-  transition: scale 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
-}
-a.cloud {
+  bottom: calc(var(--jack) * 1.667 + 20px);
+  left: calc(100% - var(--gutter) - var(--jack));
+  width: calc(var(--jack) + var(--gutter) - 20px);
+  line-height: 1.35;
   pointer-events: auto;
 }
-.cloud svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.cloud path {
-  fill: #fff;
-  stroke: var(--drawn);
-  stroke-width: max(4.5px, calc(var(--jack) * 0.019));
-  vector-effect: non-scaling-stroke;
-}
-.cloud b,
-.cloud u {
-  position: relative;
+.note b {
   display: block;
-}
-.cloud b {
   font-weight: 500;
-  letter-spacing: -0.02em;
+}
+.note span {
+  display: block;
+  color: var(--mute);
   text-wrap: balance;
-  transition: opacity 0.2s;
+  transition: opacity 0.25s;
 }
-.cloud u {
-  margin-top: 5px;
-  color: #d02a17;
-  font-size: 0.84em;
-  text-decoration: none;
-}
-.cloud:hover {
-  color: #101011;
-}
-.cloud:hover u {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-.js .mind:not(.on) > i,
-.js .mind:not(.on) .cloud {
-  scale: 0;
-}
-.first .cloud {
-  transition-delay: 0.3s;
-}
-.mind.swap .cloud {
-  scale: 0.93;
-  transition: scale 0.2s ease-in;
-}
-.mind.swap b {
-  opacity: 0;
-}
-.flash {
-  position: absolute;
-  inset: 0;
-  background: #fff;
+.note.swap span {
   opacity: 0;
 }
 .lost {
@@ -436,25 +349,14 @@ a.cloud {
   color: var(--mute);
 }
 
-/* Short windows: leave room between the cloud and the links. */
-@media (max-height: 820px) {
-  :root {
-    --jack: min(28vw, 33vh);
-  }
-}
-/* Narrower than this there's no room for the cloud beside the headline. */
 @media (max-width: 1000px) {
   .hello {
     margin-block: 0 auto;
   }
-  .cloud {
-    right: 0;
-    width: 320px;
-  }
 }
 @media (max-width: 760px) {
   :root {
-    --jack: min(46vw, 215px);
+    --jack: min(30vw, 150px);
   }
   .top nav {
     gap: clamp(8px, 3.4vw, 16px);
@@ -465,31 +367,27 @@ a.cloud {
   }
   .hello {
     width: auto;
-    padding-block: 32px 0;
-    font-size: min(9.9vw, 60px);
+    padding-block: 32px 72px;
+    font-size: min(10.4vw, 64px);
   }
   .projects {
     grid-template-columns: 1fr;
     gap: 12px;
     width: 55vw;
-    padding-top: 210px;
     font-size: 15px;
     line-height: 1.4;
   }
-  .jack,
-  .mind {
-    right: -3vw;
+  .jack {
+    right: 4vw;
   }
-  .cloud {
-    right: 6vw;
-    width: min(86vw, 345px);
-    padding: 34px 28px 32px;
-    font-size: 16px;
-    transform-origin: 60% 100%;
+  .note {
+    left: calc(96vw - var(--jack));
+    width: calc(var(--jack) + 3vw);
+    font-size: 15px;
   }
   .lost {
     width: auto;
-    padding-bottom: 480px;
+    padding-bottom: 340px;
   }
   .year article {
     display: block;
@@ -499,8 +397,8 @@ a.cloud {
   }
 }
 @media (min-width: 480px) and (max-width: 760px) {
-  .projects {
-    padding-top: 320px;
+  .hello {
+    padding-bottom: 120px;
   }
 }
 /* Beside the avatar the links run out of room, so they go below it. */
@@ -516,22 +414,16 @@ a.cloud {
   }
 }
 @media (max-width: 360px) {
-  :root {
-    --jack: 53vw;
-  }
   .top nav {
     gap: 8px;
     font-size: 14px;
   }
   .projects {
     gap: 9px;
-    width: 50vw;
-    padding-top: 200px;
     font-size: 14px;
   }
-  .cloud {
-    padding-inline: 20px;
-    font-size: 15px;
+  .note {
+    font-size: 14px;
   }
 }
 

@@ -6,7 +6,8 @@ One quiet homepage that fits on a screen, plus `/weeks` and a 404. Colours, type
 
 ## Look
 
-- One huge sentence, a row of projects with a plain one-line description each, a few links, and the character. Nothing else.
+- One huge sentence, a row of projects with a plain one-line description each, a few links, and the character, small, in the corner. Nothing else.
+- He mustn't make the page feel cartoonish: no speech bubbles, flashes or gags.
 - Red is for links, his hoodie and whatever is being pointed at. No cards, buttons, gradients or coloured backgrounds.
 - Sentence case. No labels in capitals, no monospace.
 - Text has at least 4.5:1 contrast in both themes.
@@ -19,8 +20,8 @@ One quiet homepage that fits on a screen, plus `/weeks` and a 404. Colours, type
 ## Behaviour
 
 - One idea: the letters swell wherever he's looking. He follows the pointer, and looks at a project's words when you point at it.
-- When the pointer rests for 4 seconds he reads the sentence, and keeps rereading it with pauses. He has each thought once, and nods off after 90 seconds. Nothing else moves by itself.
-- Only the theme button changes the theme. Pressing his camera just flashes. Snow falls in December.
+- When the pointer rests for 4 seconds he reads the sentence, and keeps rereading it with pauses. "Lately" goes through the week once. After 90 quiet seconds it all stops.
+- Only the theme button changes the theme. Snow falls in December.
 - Nothing moves under reduced motion. Everything but the theme button works without JavaScript. Visible focus.
 - The theme follows the system until the visitor picks the other one.
 

@@ -5,7 +5,7 @@ import { parseContent } from '../content.mjs'
 import { loadProjects, renderBody, renderPage, renderProjects, sentence, thoughts, PINS_FILE } from '../render.mjs'
 import { fetchPins } from '../update-pins.mjs'
 
-const page = (body) => `---\ntitle: t\ndescription: d\nnav:\n  - "[Notes](https://notes.j4ck.xyz)"\nmore: See\nasleep: Zzz\n---\n\n${body}\n`
+const page = (body) => `---\ntitle: t\ndescription: d\nnav:\n  - "[Notes](https://notes.j4ck.xyz)"\nlately: Lately\n---\n\n${body}\n`
 
 test('joins the week into one sentence', () => {
   const texts = (...items) => sentence(items.map((text) => ({ text, url: null }))).map((l) => l.text)
@@ -31,12 +31,12 @@ test('shows pins in the headline’s order, with GitHub’s description when the
 
 test('thinks my own thoughts first, then the week', () => {
   const week = { items: [{ text: 'Building a game.' }, { text: 'Why not?' }] }
-  assert.deepEqual(thoughts({ thoughts: ['New strings'] }, week), ['New strings…', 'Building a game…', 'Why not?'])
-  assert.deepEqual(thoughts({}, week), ['Building a game…', 'Why not?'])
+  assert.deepEqual(thoughts({ thoughts: ['New strings'] }, week), ['New strings', 'Building a game', 'Why not?'])
+  assert.deepEqual(thoughts({}, week), ['Building a game', 'Why not?'])
 })
 
 test('explains mistakes in content files', () => {
-  assert.throws(() => parseContent('home', page('Hi').replace('more: See', 'mroe: See')), /unknown field "mroe"/)
+  assert.throws(() => parseContent('home', page('Hi').replace('lately:', 'latley:')), /unknown field "latley"/)
   assert.throws(() => parseContent('home', page('Hi').replace(/title: .*\n/, '')), /"title" is missing/)
   assert.throws(() => parseContent('home', page('[bad](javascript:alert(1))')), /isn't a link I can use/)
   assert.throws(() => parseContent('home', page('[bad](http://example.com)')), /isn't a link I can use/)

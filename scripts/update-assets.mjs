@@ -156,11 +156,11 @@ function cards(c, avatarUri, jackUri) {
       glued = true
     }
   }
-  const JACK = 330
+  const JACK = 210
   const home = h('div', { width: W, height: H, display: 'flex', position: 'relative', overflow: 'hidden', background: c.paper, color: c.ink, fontFamily: 'Geist' },
-    h('div', { ...big(66), lineHeight: 1.12, letterSpacing: '-0.035em', position: 'absolute', left: PAD, top: 0, width: 700, height: H, display: 'flex', flexWrap: 'wrap', alignContent: 'center', columnGap: 16 },
+    h('div', { ...big(74), lineHeight: 1.12, letterSpacing: '-0.035em', position: 'absolute', left: PAD, top: 0, width: 800, height: H, display: 'flex', flexWrap: 'wrap', alignContent: 'center', columnGap: 16 },
       ...words.map((pieces) => h('div', { display: 'flex' }, ...pieces))),
-    img(jackUri, { position: 'absolute', right: 46, bottom: 0, width: JACK, height: (JACK * 830) / 498 }),
+    img(jackUri, { position: 'absolute', right: PAD, bottom: 0, width: JACK, height: (JACK * 830) / 498 }),
   )
 
   const names = loadProjects().map((p) => p.name)
@@ -191,7 +191,7 @@ const avatarUri = `data:image/png;base64,${(await square(source, 256)).toString(
 
 mkdirSync(pub('og'), { recursive: true })
 const palette = lightPalette()
-for (const [name, tree] of Object.entries(cards(palette, avatarUri, await character(330)))) {
+for (const [name, tree] of Object.entries(cards(palette, avatarUri, await character(210)))) {
   await render(tree, pub(`og/${name}.png`))
 }
 console.log('Wrote avatar, favicons and OG cards (home, projects, now).')

@@ -4,7 +4,7 @@ The look of j4ck.xyz, written down so other things can match it: notes.j4ck.xyz,
 
 ## In one paragraph
 
-A plain white page, one friendly font, a lot of space, and a cartoon me in a red hoodie. Nearly everything is black and white, so the small amount of red matters. It's playful because of what things do, not because of decoration.
+A plain white page, one friendly font, a lot of space, and a small drawing of me in a red hoodie. Nearly everything is black and white, so the small amount of red matters. It's playful because of what things do, not because of decoration.
 
 ## Colours
 
@@ -17,11 +17,11 @@ A plain white page, one friendly font, a lot of space, and a cartoon me in a red
 | `line` | `#e2e2e5` | `#3f3f45` | Thin rules between things |
 | `red` | `#d02a17` | `#ff6a54` | Links, and whatever is being pointed at |
 
-Only for the character and his thought bubbles, the same in both themes:
+Only for the character, the same in both themes:
 
 | Name | Colour | Use it for |
 | --- | --- | --- |
-| `drawn` | `#000000` | His outline, and the outline of anything drawn with him |
+| `outline` | `#000000` | His outline |
 | `hoodie` | `#ff6251` | His hoodie. Too pale for text on white |
 | `hair` | `#7b2900` | His hair |
 | `camera` | `#444444`, `#eaeaea`, `#cfcae8` | Camera body, metal and lilac glass |
@@ -30,7 +30,6 @@ Rules:
 
 - **Red is for links and small details.** Never a background, a big block or a whole heading. If a screen has more red than his hoodie, take some away.
 - Dark is charcoal, not black, so his black outline still shows.
-- Inside a thought bubble it's always white with `#101011` text and `#d02a17` links, even in dark.
 - No gradients, glows, shadows or textures.
 
 How readable each one is against its background (4.5 is the minimum for normal text, 3 for very large text):
@@ -46,7 +45,7 @@ How readable each one is against its background (4.5 is the minimum for normal t
 
 | Text | Size | Weight | Line height | Letter spacing |
 | --- | --- | --- | --- | --- |
-| Homepage sentence | `clamp(38px, 5.2vw, 96px)` | 270, up to 820 where he looks | 1.07 | -0.018em |
+| Homepage sentence | `clamp(38px, 5.9vw, 108px)` | 270, up to 820 where he looks | 1.07 | -0.018em |
 | Page title | `clamp(36px, 6.4vw, 118px)` | 500 | 1.07 | -0.052em |
 | Section heading | `clamp(27px, 3.2vw, 52px)` | 500 | 1.2 | -0.04em |
 | Body | 17px (18 to 20px for long reading) | 400 | 1.45 (1.6 for long reading) | -0.01em |
@@ -59,7 +58,7 @@ How readable each one is against its background (4.5 is the minimum for normal t
 ## Space and shape
 
 - Page edges: `clamp(24px, 4.6vw, 88px)`. Reading columns: about 34em wide at most.
-- Left-aligned. Only the text in a thought bubble is centred.
+- Left-aligned.
 - Split things with space first, then a 1px `line`. No cards, boxes or pill buttons.
 - Buttons and links are just text. Anything you tap is at least 44px tall.
 - Photos have square corners and no border.
@@ -73,17 +72,18 @@ How readable each one is against its background (4.5 is the minimum for normal t
 <ellipse cx="171.5" cy="291" rx="10.5" ry="13"/>
 ```
 
+- Small in the corner: he's a detail, not the main event. At most about an eighth of the page's width.
 - He stands on the bottom edge, usually on the right, looking left towards the words.
 - One of him per page, either the full drawing or the round avatar, not both.
 - Don't recolour, flip, tilt or redraw him, and don't put him on red.
-- Anything drawn with him uses the same thick black line, about 2% of his width, and flat colours.
+- No speech bubbles, sound effects, props or other comic-book touches. What he's thinking is plain text.
 - The round avatar (`public/avatar.png`) is for small spots such as icons, headers and profile pictures.
 
 ## Movement
 
-- Things react to you: eyes follow the pointer, letters swell, the camera flashes.
-- By itself the page only does small things: a blink, reading the sentence, a few thoughts. After 90 quiet seconds he falls asleep and it stops.
-- Colour changes take 0.2s, theme changes 0.35s. Things that pop in overshoot slightly: `cubic-bezier(0.3, 1.5, 0.5, 1)`.
+- Things react to you: eyes follow the pointer, letters swell.
+- By itself the page only does small things: a blink, reading the sentence, the text under "Lately" changing. After 90 quiet seconds it stops.
+- Colour changes take 0.2s, theme changes 0.35s. Nothing bounces.
 - All of it stops for people who've asked for reduced motion.
 
 ## Words

@@ -11,7 +11,7 @@ const md = new MarkdownIt('commonmark', { html: false })
 
 // What each file may hold. A trailing ? makes it optional, [] makes it a list.
 const FIELDS = {
-  home: ['title', 'description', 'nav[]', 'thoughts[]?', 'more', 'asleep'],
+  home: ['title', 'description', 'nav[]', 'thoughts[]?', 'lately'],
   projects: ['title', 'description', 'heading'],
   now: ['title', 'description', 'heading'],
   weeks: ['title', 'description', 'heading', 'back', 'credit', 'empty'],

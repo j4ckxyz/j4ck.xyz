@@ -9,8 +9,7 @@ nav:
   - "[Twitter](https://x.com/jglypt)"
   - "[Email](mailto:jack@j4ck.xyz)"
 thoughts: []
-more: See every week
-asleep: Zzz…
+lately: Lately
 ---
 
 I'm Jack. I make apps for [the open web](#tweets-2-bsky), for [music](#Aurelia), for [AI](#recall) and for [the fun of it](#lantern). Away from the screen, I play guitar and take [photos](https://grain.social/profile/j4ck.xyz).
